@@ -1,6 +1,6 @@
 # Lanty status
 
-Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Published at https://github.com/RTBRuhan/Lanty (a fork of cjpais/Handy; branch `lanty` is the default). Pushing to `upstream` (Handy) is disabled on purpose.
+Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Published at https://github.com/RTBRuhan/Lanty (a fork of cjpais/Handy; its `main` branch is Lanty; locally that is the `lanty` branch). Pushing to `upstream` (Handy) is disabled on purpose.
 
 ## Decisions
 
