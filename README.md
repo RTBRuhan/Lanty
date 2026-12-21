@@ -39,6 +39,6 @@ scripts\lanty\deploy.ps1 -Destination "D:\Apps\Lanty"
 
 ## License and credits
 
-Lanty is made by RTB Ruhan.
+Lanty is made by [RTB Ruhan](https://rtbruhan.github.io/).
 
 MIT, see [LICENSE](LICENSE). Built on Handy (© CJ Pais), transcribe.cpp and ggml, Silero VAD and Tauri. The Handy name, logo and mascot belong to the Handy project and are not used here. The wordmark is drawn from Bricolage Grotesque (SIL Open Font License).

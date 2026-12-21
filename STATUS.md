@@ -29,7 +29,7 @@ Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Branch `lanty`. **Not p
 
 ## Open
 
-- Ruhan's website link for the About credit: set `AUTHOR_WEBSITE` in `src/components/settings/about/AboutSettings.tsx`.
+- (done) Ruhan's website: https://rtbruhan.github.io/
 
 ## Known limits
 

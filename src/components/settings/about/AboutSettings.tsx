@@ -11,7 +11,7 @@ import { ShowWhatsNewOnUpdate } from "../ShowWhatsNewOnUpdate";
 import { LogDirectory } from "../debug";
 
 /** Ruhan's website, for the credit's button. Empty shows the name alone. */
-const AUTHOR_WEBSITE = "";
+const AUTHOR_WEBSITE = "https://rtbruhan.github.io/";
 
 export const AboutSettings: React.FC = () => {
   const { t } = useTranslation();
