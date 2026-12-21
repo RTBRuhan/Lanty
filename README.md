@@ -23,6 +23,10 @@
   <img src="docs/lanty/advanced.png" width="49%" alt="The Advanced page, with Smart Paste" />
 </p>
 
+## Download
+
+**[Download the latest Lanty for Windows](https://github.com/RTBRuhan/Lanty/releases/latest)** (portable zip, 64-bit). Unzip it anywhere and run `lanty.exe`; on first launch it helps you pick and download a speech model. Lanty isn't code-signed yet, so Windows SmartScreen may ask you to confirm (More info → Run anyway).
+
 ## What makes Lanty different
 
 |                              | Handy                                      | Lanty                                                        |
