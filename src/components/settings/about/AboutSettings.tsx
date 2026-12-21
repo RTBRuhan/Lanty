@@ -64,18 +64,19 @@ export const AboutSettings: React.FC = () => {
           description={t("settings.about.credits.author.description")}
           grouped={true}
         >
-          {AUTHOR_WEBSITE ? (
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => openUrl(AUTHOR_WEBSITE)}
-            >
-              {t("settings.about.credits.author.button")}
-            </Button>
-          ) : (
-            // eslint-disable-next-line i18next/no-literal-string
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line i18next/no-literal-string */}
             <span className="text-sm font-semibold">RTB Ruhan</span>
-          )}
+            {AUTHOR_WEBSITE && (
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => openUrl(AUTHOR_WEBSITE)}
+              >
+                {t("settings.about.credits.author.button")}
+              </Button>
+            )}
+          </div>
         </SettingContainer>
         <SettingContainer
           title={t("settings.about.supportDevelopment.title")}
