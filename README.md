@@ -1,44 +1,128 @@
-# Lanty
+<p align="center">
+  <img src="docs/lanty/icon.png" width="96" alt="Lanty icon" />
+</p>
 
-**Offline speech-to-text that puts your words in the right text box.** Press a shortcut, talk, and the text appears where you were typing. Nothing leaves your computer.
+<h1 align="center">Lanty</h1>
 
-Lanty is a Windows-focused, always-portable fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais. It is not made or endorsed by the Handy project.
+<p align="center">
+  <b>Offline speech-to-text that puts your words in the right text box.</b><br />
+  Press a shortcut, talk, and the text lands where you were typing. Nothing leaves your computer.
+</p>
 
-## What's different from Handy
+<p align="center">
+  Built on <a href="https://github.com/cjpais/Handy"><b>Handy</b></a> by <a href="https://github.com/cjpais">CJ Pais</a> ·
+  Made by <a href="https://rtbruhan.github.io/"><b>RTB Ruhan</b></a> ·
+  MIT licensed
+</p>
 
-- **Smart Paste.** Lanty remembers the text box you were in when you started talking.
-  - Focus lost while you talked? It goes back to that text box, then pastes.
-  - Clicked into another text box? That one wins.
-  - No text box anywhere? It tries the one under the mouse pointer. If there is none, the text stays on the clipboard and Lanty says so.
-  - Shortcut keys still held? It waits for you to let go, so Ctrl+V doesn't turn into Ctrl+Alt+V.
-- **Learns your spelling.** Fix a word it got wrong and it writes it your way next time (Dictionary page). Only the corrected word is stored, in `Data/learned_words.json`.
-- **Shake to undo.** Optional: shake the mouse right after a paste to take it back, or delete just the part you selected.
-- **Your colour.** Pick an accent colour, or any colour, in General → Appearance.
-- **Always portable.** Settings, models and recordings live in `Data`, next to `lanty.exe`.
-- **Its own look.** Lime theme, new icon and mascot.
-- **No updater.** Lanty never checks Handy's update server.
+> [!NOTE]
+> **Lanty is a fork of [Handy](https://github.com/cjpais/Handy).** All the speech recognition, models and most of the app come from Handy and its contributors. Lanty adds the features below on top. It is not made, endorsed or supported by the Handy project, so please don't report Lanty issues there. If you like what Handy does, [support its creator](https://handy.computer/donate).
 
-## Build (Windows)
+<p align="center">
+  <img src="docs/lanty/dictionary.png" width="49%" alt="The Dictionary page, with a word Lanty learned" />
+  <img src="docs/lanty/advanced.png" width="49%" alt="The Advanced page, with Smart Paste" />
+</p>
+
+## What makes Lanty different
+
+|                              | Handy                                      | Lanty                                                        |
+| ---------------------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| **Where the text goes**      | Pastes wherever the focus happens to be    | **Smart Paste** finds the right text box and goes back to it |
+| **When a paste fails**       | Fails without telling you                  | Says so, and keeps your text on the clipboard                |
+| **Shortcut keys still held** | `Alt` held down can make Ctrl+V do nothing | Waits for you to let go                                      |
+| **Misheard names**           | Same mistake every time                    | **Learns your spelling** when you fix it                     |
+| **Undo**                     | Ctrl+Z                                     | **Shake the mouse** right after a paste (optional)           |
+| **Look**                     | Pink                                       | Lime, or **any colour you pick**                             |
+| **Install**                  | Installer or portable                      | **Always portable**: everything in one folder                |
+
+### Smart Paste
+
+A paste is just a Ctrl+V, so it lands wherever the keyboard focus is when the text is ready. A stray click, a popup or a page redraw while you talk is enough to lose it. Lanty remembers the text box you were in when you started talking, and checks again before it pastes:
+
+1. **A text box is focused now?** It pastes there. If you clicked into a different box on purpose, your choice wins.
+2. **Focus moved to something that isn't a text box?** It goes back to your original box, even in another window or a minimised one, then pastes.
+3. **Nothing to go back to?** It tries the text box under your mouse pointer.
+4. **No text box at all?** Your text stays on the clipboard, and Lanty tells you so you can paste it yourself.
+
+It also waits for you to let go of the shortcut keys (with `Alt` still down, Ctrl+V becomes Ctrl+Alt+V and pastes nothing), and checks that the app actually picked up the text.
+
+### Learns your spelling
+
+Fix a word Lanty got wrong, such as a name, and it writes it your way next time. Lanty watches the text box for a little while after each paste and learns only clear spelling fixes:
+
+- **Learned:** `Rohan` → `Ruhan`, `land tea` → `Lanty`, `github` → `GitHub`, `whisper flow` → `Wispr Flow`.
+- **Never learned:** rewording (`good` → `great`), everyday words (`their` → `there`), or anything that would change an ordinary word everywhere.
+
+Everything learned is listed on the **Dictionary** page, where you can add or remove words yourself. Only the corrected word pairs are stored, in `Data/learned_words.json`. Password fields are never read. You can turn learning off.
+
+### Shake to undo
+
+Optional, in **Settings → Advanced**. Within 10 seconds of a paste, shake the mouse hard left and right to take the paste back. If you selected part of the text first, only that part is deleted. Ordinary mouse movement, dragging and selecting don't trigger it.
+
+### Your colour
+
+Lime by default. Pick one of eight colours, or any colour at all, in **Settings → General → Appearance**. The window and the recording pill change straight away, in light and dark mode, and text stays readable whatever you choose.
+
+<p align="center">
+  <img src="docs/lanty/pill.png" width="380" alt="The recording pill, and the notice when there is no text box" />
+</p>
+
+### Always portable
+
+Settings, models, recordings, learned words and logs all live in a `Data` folder next to `lanty.exe`, never in your user profile. Copy the folder to another PC or a USB stick and everything comes with it.
+
+### Also
+
+- A roomier settings window: page titles, short pages centred, wider rows.
+- No automatic updates: Handy's updater would replace Lanty with Handy.
+- Its own name, icon, wordmark and mascot, as Handy's brand asks of forks.
+
+## What stays the same
+
+Everything else is Handy: fully offline transcription with Parakeet, Whisper and many other models, GPU acceleration, voice activity detection, history, custom words, post-processing with your own AI provider, and the recording overlay. See [Handy's README](https://github.com/cjpais/Handy#readme) for the full picture.
+
+## Platform
+
+Lanty is built and tested on **Windows**. Smart Paste, learning from corrections and shake to undo use Windows UI Automation and are Windows only. The rest of the code still builds for macOS and Linux as in Handy, but those builds are untested.
+
+## Build from source
+
+You need Visual Studio with the C++ tools, Rust, Bun, CMake, Ninja, and the Vulkan headers with `glslc`. [BUILD.md](BUILD.md) has Handy's full build notes.
 
 ```bat
+set LANTY_TOOLS=C:\path\to\your\tools
 scripts\lanty\build.cmd
 ```
 
-The script expects its tools (Rust, Bun, CMake, Ninja, Vulkan headers and `glslc`) in the folder named by `LANTY_TOOLS`, and Visual Studio with the C++ tools. Put the result in a portable folder with:
+Then put the app in a portable folder:
 
 ```powershell
 scripts\lanty\deploy.ps1 -Destination "D:\Apps\Lanty"
 ```
 
-[BUILD.md](BUILD.md) has Handy's original build notes.
+Add `-SeedFrom "<a portable Handy folder>"` to copy your Handy settings and downloaded models on the first deploy.
 
 ## Tests
 
-- `scripts\lanty\build.cmd cargo test --release --lib --manifest-path src-tauri\Cargo.toml`
-- `scripts/lanty/paste-tests/run.py`: live paste tests in real windows. Needs a build with `--features test-transcript`; it takes over the keyboard and mouse for about a minute.
+- Rust: `scripts\lanty\build.cmd cargo test --lib --manifest-path src-tauri\Cargo.toml`
+- Colours: `bun src/lib/utils/accent.test.ts`
+- Live paste tests in real windows: `scripts/lanty/paste-tests/run.py`. They need a build with `--features test-transcript` and its own app identity (see [STATUS.md](STATUS.md)), and they take over the keyboard and mouse for about a minute.
 
-## License and credits
+## Credits
 
-Lanty is made by [RTB Ruhan](https://rtbruhan.github.io/).
+- **[Handy](https://github.com/cjpais/Handy)** by **CJ Pais** and contributors: the app Lanty is built on. MIT licensed.
+- **[transcribe.cpp](https://github.com/handy-computer)** and **[ggml](https://github.com/ggml-org/ggml)**: local speech recognition.
+- **[Silero VAD](https://github.com/snakers4/silero-vad)**: voice activity detection.
+- **[Tauri](https://tauri.app)**: the app framework.
+- The wordmark is drawn from **[Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque)** (SIL Open Font License).
+- **Lanty** is made by **[RTB Ruhan](https://rtbruhan.github.io/)**.
 
-MIT, see [LICENSE](LICENSE). Built on Handy (© CJ Pais), transcribe.cpp and ggml, Silero VAD and Tauri. The Handy name, logo and mascot belong to the Handy project and are not used here. The wordmark is drawn from Bricolage Grotesque (SIL Open Font License).
+<p align="center">
+  <img src="docs/lanty/credits.png" width="560" alt="Credits in Lanty's About page" />
+</p>
+
+## License
+
+MIT, see [LICENSE](LICENSE). Handy's copyright notice is kept in it, as the license requires.
+
+The Handy name, logo, icon and brand assets belong to the Handy project and are not open source, so Lanty doesn't use them.

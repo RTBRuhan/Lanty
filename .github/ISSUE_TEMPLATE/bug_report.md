@@ -1,37 +1,22 @@
 ---
-name: Bug Report
-about: Create a report to help us improve Handy
-title: "[BUG] "
+name: Bug report
+about: Something in Lanty doesn't work
+title: ""
 labels: ["bug"]
 assignees: ""
 ---
 
-## Before You Submit
+Lanty is a fork of [Handy](https://github.com/cjpais/Handy). Please report Lanty problems here, not to the Handy project.
 
-**Please search [existing issues](https://github.com/cjpais/Handy/issues) to avoid duplicates.** Your bug may already be reported! Right now it's just me maintaining this project so many issues can be overwhelming! Help me out by checking first.
+**What happened, and what did you expect?**
 
-## Bug Description
+**Steps to reproduce**
 
-A clear and concise description of what the bug is.
+1.
+2.
 
-## System Information
+**Where was the text supposed to go?** (app, and the kind of text box)
 
-**App Version:**
+**Lanty version** (Settings → About), **Windows version**, **speech model**
 
-<!-- You can find this in the app settings or about section -->
-
-**Operating System:**
-
-<!-- e.g., macOS 14.1, Windows 11, Ubuntu 22.04 -->
-
-**CPU:**
-
-<!-- e.g., Apple M2, Intel i7-12700K, AMD Ryzen 7 5800X -->
-
-**GPU:**
-
-<!-- e.g., Apple M2 GPU, NVIDIA RTX 4080, AMD RX 6800 XT, Intel UHD Graphics -->
-
-## Logs
-
-<!-- Please attach relevant logs to help us diagnose the issue. You can find the log directory by going to Settings > About in the app. -->
+**Log** (Settings → About → Log Directory, `lanty.log`). Check it for anything private before attaching it.

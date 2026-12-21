@@ -3,9 +3,14 @@ rem Builds Lanty on Windows. Usage: scripts\lanty\build.cmd [command...]
 rem With no arguments it makes the release exe; otherwise it runs the given
 rem command inside the build environment (e.g. build.cmd cargo test).
 setlocal
-if not defined LANTY_TOOLS set "LANTY_TOOLS=F:\My_Lab\Toolchains\lanty"
-set "VSROOT=C:\Program Files\Microsoft Visual Studio\18\Community"
+rem LANTY_TOOLS: the folder with rustup, cargo, bun and native (CMake, Ninja,
+rem Vulkan headers, glslc). Default: a Toolchains\lanty folder beside the
+rem one that holds this repository.
+if not defined LANTY_TOOLS set "LANTY_TOOLS=%~dp0..\..\..\..\Toolchains\lanty"
 set "PATH=C:\Program Files (x86)\Microsoft Visual Studio\Installer;%PATH%"
+rem The newest Visual Studio with the C++ tools.
+for /f "usebackq delims=" %%i in (`vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+if not defined VSROOT (echo Visual Studio with the C++ tools is needed & exit /b 1)
 call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 set "RUSTUP_HOME=%LANTY_TOOLS%\rustup"
 set "CARGO_HOME=%LANTY_TOOLS%\cargo"

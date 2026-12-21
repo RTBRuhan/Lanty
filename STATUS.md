@@ -1,6 +1,6 @@
 # Lanty status
 
-Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Branch `lanty`. **Not published.** Pushing to `upstream` is disabled on purpose; Ruhan tests first.
+Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Published at https://github.com/RTBRuhan/Lanty (a fork of cjpais/Handy; branch `lanty` is the default). Pushing to `upstream` (Handy) is disabled on purpose.
 
 ## Decisions
 
@@ -18,8 +18,8 @@ Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Branch `lanty`. **Not p
 - Learning from corrections: `correction_watch.rs` (reads the text box after a paste) and `learned_words.rs` (rules, storage in `Data/learned_words.json`, applying). Everyday words are told apart with Windows' spell checker; words the user added to their own Windows dictionary count as names.
 - Shake to undo: `shake_undo.rs` (off by default).
 - Accent colour: `src/lib/utils/accent.ts` derives the palette from one colour; `bun src/lib/utils/accent.test.ts` checks readability.
-- Build tools: `F:\My_Lab\Toolchains\lanty` (not on PATH; safe to delete, needed to rebuild).
-- Installed app: `F:\Program Files\Portable\Lanty`.
+- Build tools: the folder in `LANTY_TOOLS` (not on PATH; see `scripts/lanty/build.cmd`).
+- Install with `scripts/lanty/deploy.ps1`; it never touches an existing `Data` folder.
 - Icons: `py -3 scripts/lanty/make_icons.py`, then `bun run tauri icon src-tauri/icons/logo.png`.
 
 ## Testing
