@@ -15,9 +15,21 @@ Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Branch `lanty`. **Not p
 
 - Smart Paste: `src-tauri/src/paste_target.rs`, called from `actions.rs` (start) and `clipboard.rs` (paste).
 - Did the paste land: `wait_for_delivery` in `src-tauri/src/paste_tx/mod.rs`.
+- Learning from corrections: `correction_watch.rs` (reads the text box after a paste) and `learned_words.rs` (rules, storage in `Data/learned_words.json`, applying). Everyday words are told apart with Windows' spell checker; words the user added to their own Windows dictionary count as names.
+- Shake to undo: `shake_undo.rs` (off by default).
+- Accent colour: `src/lib/utils/accent.ts` derives the palette from one colour; `bun src/lib/utils/accent.test.ts` checks readability.
 - Build tools: `F:\My_Lab\Toolchains\lanty` (not on PATH; safe to delete, needed to rebuild).
 - Installed app: `F:\Program Files\Portable\Lanty`.
 - Icons: `py -3 scripts/lanty/make_icons.py`, then `bun run tauri icon src-tauri/icons/logo.png`.
+
+## Testing
+
+- Live paste tests: build with `--features test-transcript` AND a different identity, or the test copy hands its commands to the real Lanty: `set TAURI_CONFIG={"identifier":"com.nullstation.lanty.test"}`.
+- Builds use a lot of memory: run one at a time, with `-j 4` to `-j 8`.
+
+## Open
+
+- Ruhan's website link for the About credit: set `AUTHOR_WEBSITE` in `src/components/settings/about/AboutSettings.tsx`.
 
 ## Known limits
 

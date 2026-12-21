@@ -932,7 +932,23 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     // paste still runs as usual; only what Handy reports changes.
     let blocked =
         sends_keys(settings.paste_method) && crate::utils::foreground_window_is_elevated();
+    #[cfg(target_os = "windows")]
+    let landed = sends_keys(settings.paste_method) && !blocked && !no_text_box;
+    #[cfg(target_os = "windows")]
+    let (watch, shake) = (
+        (landed && settings.learn_corrections).then(|| (app_handle.clone(), text.clone())),
+        landed && settings.shake_to_undo,
+    );
     let result = paste_as_configured(text, app_handle, settings);
+    #[cfg(target_os = "windows")]
+    if matches!(result, Ok(true)) {
+        if let Some((app, text)) = watch {
+            crate::correction_watch::start(app, text);
+        }
+        if shake {
+            crate::shake_undo::start();
+        }
+    }
     if !blocked {
         return result.map(|delivered| {
             if delivered && !no_text_box {

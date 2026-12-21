@@ -9,11 +9,14 @@ mod chinese_script;
 pub mod cli;
 mod clipboard;
 mod commands;
+#[cfg(target_os = "windows")]
+mod correction_watch;
 pub mod engine_supervisor;
 mod helpers;
 mod input;
 mod language_detection;
 mod languages;
+mod learned_words;
 mod llm_client;
 mod managers;
 mod memory;
@@ -27,6 +30,7 @@ pub mod portable;
 mod primary_selection;
 mod secure_input;
 mod settings;
+mod shake_undo;
 mod shortcut;
 mod signal_handle;
 mod system_languages;
@@ -700,6 +704,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_audio_feedback_volume_setting,
             shortcut::change_sound_theme_setting,
             shortcut::change_theme_setting,
+            shortcut::change_accent_color_setting,
             shortcut::change_start_hidden_setting,
             shortcut::change_autostart_setting,
             shortcut::change_translate_to_english_setting,
@@ -716,6 +721,11 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_paste_delay_after_ms_setting,
             shortcut::change_reliable_paste_setting,
             shortcut::change_smart_paste_setting,
+            shortcut::change_learn_corrections_setting,
+            shortcut::change_shake_to_undo_setting,
+            learned_words::get_learned_words,
+            learned_words::add_learned_word,
+            learned_words::remove_learned_word,
             shortcut::change_paste_method_setting,
             shortcut::get_available_typing_tools,
             shortcut::change_typing_tool_setting,
@@ -978,6 +988,7 @@ pub fn run(cli_args: CliArgs) {
             system_languages::log_system_languages();
 
             specta_builder.mount_events(app);
+            learned_words::init(app.handle());
 
             // Headless one-shot path (`--transcribe-file` / `--list-devices` /
             // `--list-models`): initialize only what transcription needs — the
@@ -1024,7 +1035,7 @@ pub fn run(cli_args: CliArgs) {
             let mut win_builder =
                 tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("/".into()))
                     .title("Lanty")
-                    .inner_size(utils::MAIN_WINDOW_SIZE.0, utils::MAIN_WINDOW_SIZE.1)
+                    .inner_size(utils::MAIN_WINDOW_OPEN_SIZE.0, utils::MAIN_WINDOW_OPEN_SIZE.1)
                     .min_inner_size(utils::MAIN_WINDOW_SIZE.0, utils::MAIN_WINDOW_SIZE.1)
                     .resizable(true)
                     .maximizable(true)

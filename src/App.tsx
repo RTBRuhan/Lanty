@@ -72,6 +72,19 @@ const renderSettingsContent = (
   return <ActiveComponent />;
 };
 
+/** The page's name and what it's for, above its settings. */
+const PageTitle: React.FC<{ section: SidebarSection }> = ({ section }) => {
+  const { t } = useTranslation();
+  return (
+    <header className="w-full max-w-3xl px-5 pb-2">
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {t(SECTIONS_CONFIG[section].labelKey)}
+      </h1>
+      <p className="mt-1 text-sm text-ink-2">{t(`pages.${section}`)}</p>
+    </header>
+  );
+};
+
 function App() {
   const { t, i18n } = useTranslation();
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStep | null>(
@@ -333,11 +346,16 @@ function App() {
           {/* Scrollable content area */}
           <div className="flex-1 flex flex-col overflow-hidden">
             <div ref={settingsScrollRef} className="flex-1 overflow-y-auto">
-              {/* Models fills the window: its table scrolls, not the page. */}
+              {/* Models fills the window: its table scrolls, not the page.
+                  Other pages sit in the middle of the window when they're
+                  short, and start at the top when they scroll. */}
               <div
-                className={`flex flex-col items-center p-4 gap-4 ${currentSection === "models" ? "h-full" : ""}`}
+                className={`flex flex-col items-center gap-4 px-8 ${currentSection === "models" ? "h-full py-6" : "min-h-full justify-center py-10"}`}
               >
                 <SecureInputWarning />
+                {currentSection !== "models" && (
+                  <PageTitle section={currentSection} />
+                )}
                 {renderSettingsContent(
                   currentSection,
                   setOnboardingPreview,

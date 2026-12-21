@@ -1,9 +1,10 @@
 import { commands, type Theme } from "@/bindings";
+import { accentTokens, DEFAULT_ACCENT, normalizeAccent } from "./accent";
 
 /**
  * Appearance theme handling.
  *
- * Handy already ships a full light palette and a full dark palette (see
+ * Lanty ships a full light palette and a full dark palette (see
  * `App.css`). This module lets the user pick which one is used instead of
  * always following the OS:
  *  - `system` removes the override so the `prefers-color-scheme` media query
@@ -17,6 +18,8 @@ import { commands, type Theme } from "@/bindings";
  */
 
 export const THEME_STORAGE_KEY = "handy.theme";
+
+const ACCENT_STORAGE_KEY = "lanty.accent";
 
 export const THEME_OPTIONS: Theme[] = ["system", "light", "dark"];
 
@@ -40,7 +43,7 @@ export const applyTheme = (theme: Theme): void => {
 };
 
 /** Read the last-applied theme for synchronous boot-time application. */
-export const getStoredTheme = (): Theme => {
+const getStoredTheme = (): Theme => {
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
     if (isTheme(stored)) return stored;
@@ -50,12 +53,46 @@ export const getStoredTheme = (): Theme => {
   return "system";
 };
 
-/** Apply the persisted theme from AppSettings (the source of truth). */
+let accentOverrides: string[] = [];
+
+/** Recolor the document and remember the color for the next launch. */
+export const applyAccent = (value: unknown): void => {
+  const accent = normalizeAccent(value) ?? DEFAULT_ACCENT;
+  const { style } = document.documentElement;
+  const tokens = accentTokens(accent);
+  for (const name of accentOverrides) {
+    if (!(name in tokens)) style.removeProperty(name);
+  }
+  for (const [name, color] of Object.entries(tokens)) {
+    style.setProperty(name, color);
+  }
+  accentOverrides = Object.keys(tokens);
+  try {
+    localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+  } catch {
+    // As in applyTheme: costs one frame in the wrong color on boot.
+  }
+};
+
+/** Apply the last-used theme and color before the first render. */
+export const applyStoredAppearance = (): void => {
+  applyTheme(getStoredTheme());
+  let accent: string | null = null;
+  try {
+    accent = localStorage.getItem(ACCENT_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+  applyAccent(accent);
+};
+
+/** Apply the persisted appearance from AppSettings (the source of truth). */
 export const syncThemeFromSettings = async (): Promise<void> => {
   try {
     const result = await commands.getAppSettings();
     if (result.status === "ok") {
       applyTheme(result.data.theme ?? "system");
+      applyAccent(result.data.accent_color);
     }
   } catch (e) {
     console.warn("Failed to sync theme from settings:", e);

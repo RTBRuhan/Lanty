@@ -151,6 +151,9 @@ const settingUpdaters: {
   paste_delay_after_ms: (value) =>
     commands.changePasteDelayAfterMsSetting(value as number),
   smart_paste: (value) => commands.changeSmartPasteSetting(value as boolean),
+  learn_corrections: (value) =>
+    commands.changeLearnCorrectionsSetting(value as boolean),
+  shake_to_undo: (value) => commands.changeShakeToUndoSetting(value as boolean),
   reliable_paste: (value) =>
     commands.changeReliablePasteSetting(value as boolean),
   paste_method: (value) => commands.changePasteMethodSetting(value as string),
@@ -174,6 +177,7 @@ const settingUpdaters: {
   log_level: (value) => commands.setLogLevel(value as any),
   app_language: (value) => commands.changeAppLanguageSetting(value as string),
   theme: (value) => commands.changeThemeSetting(value as string),
+  accent_color: (value) => commands.changeAccentColorSetting(value as string),
   experimental_enabled: (value) =>
     commands.changeExperimentalEnabledSetting(value as boolean),
   lazy_stream_close: (value) =>

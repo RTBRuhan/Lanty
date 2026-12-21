@@ -15,6 +15,7 @@
   "sidebar": {
     "general": "Generale",
     "models": "Modelli",
+    "dictionary": "Dictionary",
     "advanced": "Avanzate",
     "postProcessing": "Post-Elaborazione",
     "history": "Cronologia",
@@ -389,7 +390,8 @@
           "push_to_talk": "Registra finché tieni premuta la scorciatoia",
           "toggle": "Tocca la scorciatoia per avviare la registrazione, tocca di nuovo per fermarla"
         }
-      }
+      },
+      "shortcuts": "Shortcuts"
     },
     "models": {
       "title": "Modelli",
@@ -543,6 +545,10 @@
       "smartPaste": {
         "title": "Smart Paste",
         "description": "Paste into the text box you were using when you started talking, even if you clicked away since. A text box you select in the meantime wins. If there is none, the text stays on your clipboard."
+      },
+      "shakeToUndo": {
+        "title": "Shake to Undo",
+        "description": "Shake the mouse hard within 10 seconds of a paste to take it back. With part of it selected, only that part is deleted."
       },
       "typingTool": {
         "title": "Strumento di digitazione",
@@ -903,7 +909,36 @@
           "description": "Inferenza ad alte prestazioni del modello di riconoscimento vocale automatico Whisper di OpenAI",
           "details": "Lanty usa ggml per il riconoscimento vocale veloce in locale. Grazie a Georgi Gerganov e collaboratori per il fantastico lavoro."
         }
-      }
+      },
+      "credits": {
+        "title": "Credits",
+        "author": {
+          "title": "Made by",
+          "description": "Lanty is made by RTB Ruhan.",
+          "button": "Visit website"
+        }
+      },
+      "app": "App"
+    },
+    "dictionary": {
+      "learned": {
+        "title": "Learned words",
+        "description": "When you fix a word Lanty pasted, it writes it your way next time."
+      },
+      "learn": {
+        "title": "Learn from my corrections",
+        "description": "For a short while after each paste, Lanty reads the text box to spot your fixes. Only the corrected word is kept, in Data/learned_words.json. Everyday words and rewording are never learned."
+      },
+      "add": {
+        "title": "Add a word",
+        "description": "What Lanty writes now, and how you want it written instead.",
+        "heard": "Lanty writes",
+        "written": "You want",
+        "button": "Add"
+      },
+      "empty": "Nothing learned yet. Fix a misspelled name after a paste, and it shows up here.",
+      "remove": "Forget {{word}}",
+      "vocabulary": "Vocabulary"
     }
   },
   "footer": {
@@ -979,12 +1014,28 @@
     "description": "Cambia la lingua dell'interfaccia di Lanty"
   },
   "theme": {
+    "group": "Appearance",
     "title": "Tema dell'applicazione",
     "description": "Scegli se Lanty segue il tema di sistema o resta chiaro o scuro",
     "options": {
       "system": "Sistema",
       "light": "Chiaro",
       "dark": "Scuro"
+    },
+    "accent": {
+      "title": "Color",
+      "description": "Lanty's color. Pick one, or use the last circle to choose any color you like. The app and tray icons stay lime.",
+      "custom": "Custom color",
+      "presets": {
+        "lime": "Lime",
+        "mint": "Mint",
+        "sky": "Sky",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "pink": "Pink",
+        "orange": "Orange",
+        "silver": "Silver"
+      }
     }
   },
   "overlay": {
@@ -1002,5 +1053,14 @@
     "learnMore": "Come risolvere",
     "recorderBlocked": "Non è possibile registrare scorciatoie in questo momento: Secure Input di macOS sta bloccando gli eventi dei tasti. Risolvi prima l'avviso di Secure Input.",
     "dismiss": "Ignora"
+  },
+  "pages": {
+    "general": "Your shortcut, languages, sound and look.",
+    "history": "Everything you dictated, with its recording.",
+    "dictionary": "Words Lanty spells your way.",
+    "advanced": "How Lanty starts, pastes and transcribes.",
+    "postprocessing": "Let an AI model tidy up what you said.",
+    "debug": "Tools for finding out what went wrong.",
+    "about": "Version, language, credits and where your data is."
   }
 }

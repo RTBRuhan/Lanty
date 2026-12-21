@@ -1721,14 +1721,16 @@ fn post_process_transcription_text(
             None => raw,
         };
 
-        let corrected = if !settings.custom_words.is_empty() && !custom_words_already_prompted {
-            apply_custom_words(
-                &raw,
-                &settings.custom_words,
-                settings.word_correction_threshold,
-            )
-        } else {
+        // The user's own fixes first: they are exact.
+        let raw = crate::learned_words::apply(raw);
+        let mut custom_words = crate::learned_words::spellings();
+        if !custom_words_already_prompted {
+            custom_words.extend_from_slice(&settings.custom_words);
+        }
+        let corrected = if custom_words.is_empty() {
             raw
+        } else {
+            apply_custom_words(&raw, &custom_words, settings.word_correction_threshold)
         };
 
         let without_fillers = remove_filler_words(

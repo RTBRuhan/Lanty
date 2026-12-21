@@ -4,7 +4,7 @@ u=ctypes.windll.user32; k=ctypes.windll.kernel32
 HERE=pathlib.Path(__file__).parent; EXE=sys.argv[1]; ONLY=sys.argv[2:] 
 LOG=pathlib.Path(EXE).parent/'Data'/'logs'/'lanty.log'
 EDGE=next(p for p in [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',r'C:\Program Files\Microsoft\Edge\Application\msedge.exe'] if os.path.exists(p))
-TEXT='lanty smart paste works'
+TEXT=os.environ.get('LANTY_TEST_TRANSCRIPT','I am using Lanti today')
 def title(h):
     b=ctypes.create_unicode_buffer(1024); u.GetWindowTextW(h,b,1024); return b.value
 def windows(pred):
@@ -50,9 +50,10 @@ def logsince(p):
 profile=tempfile.mkdtemp(prefix='lanty-e2e-')
 procs=[]
 def page(start,then):
-    url=(HERE/'page.html').as_uri()+f'?start={start}&then={then}'
+    global PAGES; PAGES=globals().get('PAGES',0)+1; tag=str(PAGES)
+    url=(HERE/'page.html').as_uri()+f'?start={start}&then={then}&id={tag}'
     procs.append(subprocess.Popen([EDGE,'--user-data-dir='+profile,'--no-first-run','--no-default-browser-check','--window-size=700,700','--app='+url]))
-    h=wait(lambda: windows(lambda t:t.startswith('E2E|')),20)[0]; front(h)
+    h=wait(lambda: windows(lambda t:t.startswith(f'E2E|id={tag}|')),20)[0]; front(h)
     # A new Edge profile shows a welcome popup that holds the keyboard focus.
     if not wait(lambda: field(h,'has')=='true',6): raise RuntimeError('the page never got the focus')
     time.sleep(.4); return h
@@ -117,6 +118,49 @@ def t_alt_held():
         log=dictate(before_stop=lambda:key(0xA4)); key(0xA4,True); time.sleep(.3)
         return field(h,'a')==TEXT,('control without the fix pasted: %r'%control,field(h,'a'),[l.split('] ')[-1] for l in log.splitlines() if 'held' in l or 'waited' in l])
     finally: key(0xA4,True); close(h)
+LEARNED=pathlib.Path(EXE).parent/'Data'/'learned_words.json'
+def press(vk): key(vk); key(vk,True); time.sleep(.3)
+def shake():
+    x,y=600,500
+    for i in range(14):
+        u.SetCursorPos(x+(220 if i%2 else -220),y); time.sleep(.035)
+    u.SetCursorPos(5,5)
+def t_shake_undoes_the_paste():
+    h=page('a','a')
+    try:
+        dictate(); before=wait(lambda: field(h,'a'),3) or ''; time.sleep(.3); shake(); time.sleep(.8)
+        return before!='' and field(h,'a')=='',(before,field(h,'a'))
+    finally: close(h)
+def t_shake_deletes_the_selection():
+    h=page('a','a')
+    try:
+        dictate(); before=wait(lambda: field(h,'a'),3) or ''; press(0x77); shake(); time.sleep(.8); after=field(h,'a')
+        return before!='' and after==before.replace('using ',''),(before,after)
+    finally: close(h)
+def t_small_moves_do_not_undo():
+    h=page('a','a')
+    try:
+        dictate(); before=wait(lambda: field(h,'a'),3) or ''
+        for i in range(30): u.SetCursorPos(600+(40 if i%2 else -40),500); time.sleep(.03)
+        for i in range(40): u.SetCursorPos(100+i*25,400); time.sleep(.02)
+        time.sleep(.5); return before!='' and field(h,'a')==before,(before,field(h,'a'))
+    finally: close(h)
+def t_learns_a_correction():
+    # Needs a fresh start of Lanty: it keeps learned words in memory.
+    if LEARNED.exists(): LEARNED.unlink()
+    h=page('a','a')
+    try:
+        dictate(); time.sleep(.5); first=field(h,'a')
+        press(0x79); time.sleep(1.2); press(0x78)  # fix the word, then leave the box
+        learned=wait(lambda: LEARNED.exists() and 'lanti' in LEARNED.read_text(),6)
+    finally: close(h)
+    h=page('a','a')
+    try:
+        dictate(); time.sleep(.5); second=field(h,'a')
+    finally: close(h)
+    ok=first==TEXT and learned is True and second==TEXT.replace('Lanti','Lanty')
+    if not ok: print('   debug', repr(first), repr(TEXT), repr(learned), repr(second))
+    return ok,('first: %r'%first,'learned file: %s'%(LEARNED.read_text().replace('\n',' ') if LEARNED.exists() else None),'second: %r'%second)
 class LII(ctypes.Structure): _fields_=[('s',w.UINT),('t',w.DWORD)]
 def idle():
     l=LII(8,0); u.GetLastInputInfo(ctypes.byref(l)); return (k.GetTickCount()-l.t)/1000

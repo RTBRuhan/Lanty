@@ -15,7 +15,9 @@
       then = q.get("then");
     const upd = () => {
       document.title =
-        "E2E|a=" +
+        "E2E|id=" +
+        q.get("id") +
+        "|a=" +
         $("a").value +
         "|b=" +
         $("b").value +
@@ -42,6 +44,22 @@
         e.preventDefault();
         window.done = 1;
         go(then);
+      }
+    });
+    // F10: the user fixes a word. F8: the user selects "using ".
+    addEventListener("keydown", (e) => {
+      const a = $("a");
+      if (e.key === "F10") {
+        e.preventDefault();
+        a.focus();
+        a.value = a.value.replace("Lanti", "Lanty");
+        a.dispatchEvent(new Event("input"));
+      }
+      if (e.key === "F8") {
+        e.preventDefault();
+        a.focus();
+        const i = a.value.indexOf("using ");
+        a.setSelectionRange(i, i + 6);
       }
     });
   </script>

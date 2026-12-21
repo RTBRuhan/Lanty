@@ -15,6 +15,7 @@
   "sidebar": {
     "general": "Général",
     "models": "Modèles",
+    "dictionary": "Dictionary",
     "advanced": "Avancé",
     "postProcessing": "Post-traitement",
     "history": "Historique",
@@ -389,7 +390,8 @@
           "push_to_talk": "Enregistre tant que le raccourci est maintenu",
           "toggle": "Appuyez sur le raccourci pour démarrer l'enregistrement, appuyez à nouveau pour arrêter"
         }
-      }
+      },
+      "shortcuts": "Shortcuts"
     },
     "models": {
       "title": "Modèles",
@@ -543,6 +545,10 @@
       "smartPaste": {
         "title": "Smart Paste",
         "description": "Paste into the text box you were using when you started talking, even if you clicked away since. A text box you select in the meantime wins. If there is none, the text stays on your clipboard."
+      },
+      "shakeToUndo": {
+        "title": "Shake to Undo",
+        "description": "Shake the mouse hard within 10 seconds of a paste to take it back. With part of it selected, only that part is deleted."
       },
       "typingTool": {
         "title": "Outil de frappe",
@@ -903,7 +909,36 @@
           "description": "Inférence haute performance du modèle de reconnaissance vocale automatique Whisper d'OpenAI",
           "details": "Lanty utilise ggml pour un traitement rapide et local de la parole en texte. Merci au travail incroyable de Georgi Gerganov et des contributeurs."
         }
-      }
+      },
+      "credits": {
+        "title": "Credits",
+        "author": {
+          "title": "Made by",
+          "description": "Lanty is made by RTB Ruhan.",
+          "button": "Visit website"
+        }
+      },
+      "app": "App"
+    },
+    "dictionary": {
+      "learned": {
+        "title": "Learned words",
+        "description": "When you fix a word Lanty pasted, it writes it your way next time."
+      },
+      "learn": {
+        "title": "Learn from my corrections",
+        "description": "For a short while after each paste, Lanty reads the text box to spot your fixes. Only the corrected word is kept, in Data/learned_words.json. Everyday words and rewording are never learned."
+      },
+      "add": {
+        "title": "Add a word",
+        "description": "What Lanty writes now, and how you want it written instead.",
+        "heard": "Lanty writes",
+        "written": "You want",
+        "button": "Add"
+      },
+      "empty": "Nothing learned yet. Fix a misspelled name after a paste, and it shows up here.",
+      "remove": "Forget {{word}}",
+      "vocabulary": "Vocabulary"
     }
   },
   "footer": {
@@ -979,12 +1014,28 @@
     "description": "Changer la langue de l'interface de Lanty"
   },
   "theme": {
+    "group": "Appearance",
     "title": "Thème de l'application",
     "description": "Choisissez si Lanty suit le thème du système ou reste clair ou sombre",
     "options": {
       "system": "Système",
       "light": "Clair",
       "dark": "Sombre"
+    },
+    "accent": {
+      "title": "Color",
+      "description": "Lanty's color. Pick one, or use the last circle to choose any color you like. The app and tray icons stay lime.",
+      "custom": "Custom color",
+      "presets": {
+        "lime": "Lime",
+        "mint": "Mint",
+        "sky": "Sky",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "pink": "Pink",
+        "orange": "Orange",
+        "silver": "Silver"
+      }
     }
   },
   "overlay": {
@@ -1002,5 +1053,14 @@
     "learnMore": "Comment résoudre ce problème",
     "recorderBlocked": "Impossible d'enregistrer un raccourci pour le moment : Secure Input de macOS bloque les événements clavier. Résolvez d'abord l'avertissement Secure Input.",
     "dismiss": "Ignorer"
+  },
+  "pages": {
+    "general": "Your shortcut, languages, sound and look.",
+    "history": "Everything you dictated, with its recording.",
+    "dictionary": "Words Lanty spells your way.",
+    "advanced": "How Lanty starts, pastes and transcribes.",
+    "postprocessing": "Let an AI model tidy up what you said.",
+    "debug": "Tools for finding out what went wrong.",
+    "about": "Version, language, credits and where your data is."
   }
 }

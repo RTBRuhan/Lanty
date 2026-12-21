@@ -8,8 +8,10 @@ import { Button } from "../../ui/Button";
 import { AppDataDirectory } from "../AppDataDirectory";
 import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ShowWhatsNewOnUpdate } from "../ShowWhatsNewOnUpdate";
-import { ThemeSelector } from "../ThemeSelector";
 import { LogDirectory } from "../debug";
+
+/** Ruhan's website, for the credit's button. Empty shows the name alone. */
+const AUTHOR_WEBSITE = "";
 
 export const AboutSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -39,9 +41,8 @@ export const AboutSettings: React.FC = () => {
 
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
-      <SettingsGroup title={t("settings.about.title")}>
+      <SettingsGroup title={t("settings.about.app")}>
         <AppLanguageSelector descriptionMode="tooltip" grouped={true} />
-        <ThemeSelector descriptionMode="tooltip" grouped={true} />
         <SettingContainer
           title={t("settings.about.version.title")}
           description={t("settings.about.version.description")}
@@ -53,32 +54,47 @@ export const AboutSettings: React.FC = () => {
 
         <ShowWhatsNewOnUpdate descriptionMode="tooltip" grouped={true} />
 
+        <AppDataDirectory descriptionMode="tooltip" grouped={true} />
+        <LogDirectory grouped={true} />
+      </SettingsGroup>
+
+      <SettingsGroup title={t("settings.about.credits.title")}>
+        <SettingContainer
+          title={t("settings.about.credits.author.title")}
+          description={t("settings.about.credits.author.description")}
+          grouped={true}
+        >
+          {AUTHOR_WEBSITE ? (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => openUrl(AUTHOR_WEBSITE)}
+            >
+              {t("settings.about.credits.author.button")}
+            </Button>
+          ) : (
+            // eslint-disable-next-line i18next/no-literal-string
+            <span className="text-sm font-semibold">RTB Ruhan</span>
+          )}
+        </SettingContainer>
         <SettingContainer
           title={t("settings.about.supportDevelopment.title")}
           description={t("settings.about.supportDevelopment.description")}
           grouped={true}
         >
-          <Button variant="primary" size="md" onClick={handleDonateClick}>
-            {t("settings.about.supportDevelopment.button")}
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => openUrl("https://github.com/cjpais/Handy")}
+            >
+              {t("settings.about.sourceCode.button")}
+            </Button>
+            <Button variant="primary" size="md" onClick={handleDonateClick}>
+              {t("settings.about.supportDevelopment.button")}
+            </Button>
+          </div>
         </SettingContainer>
-
-        <SettingContainer
-          title={t("settings.about.sourceCode.title")}
-          description={t("settings.about.sourceCode.description")}
-          grouped={true}
-        >
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => openUrl("https://github.com/cjpais/Handy")}
-          >
-            {t("settings.about.sourceCode.button")}
-          </Button>
-        </SettingContainer>
-
-        <AppDataDirectory descriptionMode="tooltip" grouped={true} />
-        <LogDirectory grouped={true} />
       </SettingsGroup>
 
       <SettingsGroup title={t("settings.about.acknowledgments.title")}>

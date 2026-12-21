@@ -15,6 +15,7 @@
   "sidebar": {
     "general": "सामान्य",
     "models": "मॉडल",
+    "dictionary": "Dictionary",
     "advanced": "ऐडवांस",
     "postProcessing": "पोस्ट प्रोसेस",
     "history": "इतिहास",
@@ -389,7 +390,8 @@
           "push_to_talk": "जब तक आप शॉर्टकट दबाए रखते हैं, रिकॉर्डिंग होती है",
           "toggle": "रिकॉर्डिंग शुरू करने के लिए शॉर्टकट टैप करें, रोकने के लिए फिर से टैप करें"
         }
-      }
+      },
+      "shortcuts": "Shortcuts"
     },
     "models": {
       "title": "मॉडल",
@@ -543,6 +545,10 @@
       "smartPaste": {
         "title": "Smart Paste",
         "description": "Paste into the text box you were using when you started talking, even if you clicked away since. A text box you select in the meantime wins. If there is none, the text stays on your clipboard."
+      },
+      "shakeToUndo": {
+        "title": "Shake to Undo",
+        "description": "Shake the mouse hard within 10 seconds of a paste to take it back. With part of it selected, only that part is deleted."
       },
       "typingTool": {
         "title": "टाइपिंग टूल",
@@ -903,7 +909,36 @@
           "description": "डिवाइस पर ही मशीन लर्निंग इन्फ़रेंस के लिए हाई-परफ़ॉर्मेंस टेंसर लाइब्रेरी",
           "details": "Lanty का लोकल स्पीच-टू-टेक्स्ट transcribe.cpp और ggml पर आधारित है. Georgi Gerganov और योगदान देने वालों के शानदार काम के लिए धन्यवाद."
         }
-      }
+      },
+      "credits": {
+        "title": "Credits",
+        "author": {
+          "title": "Made by",
+          "description": "Lanty is made by RTB Ruhan.",
+          "button": "Visit website"
+        }
+      },
+      "app": "App"
+    },
+    "dictionary": {
+      "learned": {
+        "title": "Learned words",
+        "description": "When you fix a word Lanty pasted, it writes it your way next time."
+      },
+      "learn": {
+        "title": "Learn from my corrections",
+        "description": "For a short while after each paste, Lanty reads the text box to spot your fixes. Only the corrected word is kept, in Data/learned_words.json. Everyday words and rewording are never learned."
+      },
+      "add": {
+        "title": "Add a word",
+        "description": "What Lanty writes now, and how you want it written instead.",
+        "heard": "Lanty writes",
+        "written": "You want",
+        "button": "Add"
+      },
+      "empty": "Nothing learned yet. Fix a misspelled name after a paste, and it shows up here.",
+      "remove": "Forget {{word}}",
+      "vocabulary": "Vocabulary"
     }
   },
   "footer": {
@@ -979,12 +1014,28 @@
     "description": "Lanty इंटरफ़ेस की भाषा बदलें"
   },
   "theme": {
+    "group": "Appearance",
     "title": "ऐप्लिकेशन थीम",
     "description": "चुनें कि Lanty आपकी सिस्टम थीम के हिसाब से चले या हमेशा लाइट या डार्क रहे",
     "options": {
       "system": "सिस्टम",
       "light": "लाइट",
       "dark": "डार्क"
+    },
+    "accent": {
+      "title": "Color",
+      "description": "Lanty's color. Pick one, or use the last circle to choose any color you like. The app and tray icons stay lime.",
+      "custom": "Custom color",
+      "presets": {
+        "lime": "Lime",
+        "mint": "Mint",
+        "sky": "Sky",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "pink": "Pink",
+        "orange": "Orange",
+        "silver": "Silver"
+      }
     }
   },
   "overlay": {
@@ -1002,5 +1053,14 @@
     "learnMore": "इसे कैसे ठीक करें",
     "recorderBlocked": "अभी शॉर्टकट रिकॉर्ड नहीं किए जा सकते — macOS Secure Input कुंजी इवेंट ब्लॉक कर रहा है. पहले Secure Input चेतावनी हल करें.",
     "dismiss": "खारिज करें"
+  },
+  "pages": {
+    "general": "Your shortcut, languages, sound and look.",
+    "history": "Everything you dictated, with its recording.",
+    "dictionary": "Words Lanty spells your way.",
+    "advanced": "How Lanty starts, pastes and transcribes.",
+    "postprocessing": "Let an AI model tidy up what you said.",
+    "debug": "Tools for finding out what went wrong.",
+    "about": "Version, language, credits and where your data is."
   }
 }

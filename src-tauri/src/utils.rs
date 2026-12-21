@@ -22,8 +22,10 @@ pub fn redact_text(text: &str) -> &str {
     }
 }
 
-/// Main window's opening and minimum page size, in logical pixels.
+/// Main window's minimum page size, in logical pixels.
 pub const MAIN_WINDOW_SIZE: (f64, f64) = (720.0, 600.0);
+/// Its size when it opens, with room for the settings to breathe.
+pub const MAIN_WINDOW_OPEN_SIZE: (f64, f64) = (940.0, 700.0);
 
 /// Title bar height in logical pixels (macOS draws it inside the inner size).
 /// Call on the main thread.

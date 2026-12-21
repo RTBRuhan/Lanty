@@ -21,8 +21,7 @@ const LantyMascot = ({ className = "" }: { className?: string }) => {
         width="133"
         height="130"
         rx="44"
-        fill="#a3e635"
-        className="stroke-mascot-line"
+        className="fill-logo-primary stroke-mascot-line"
         strokeWidth="7"
       />
       {/* Highlight */}
@@ -33,11 +32,25 @@ const LantyMascot = ({ className = "" }: { className?: string }) => {
         strokeLinecap="round"
       />
       {/* Eyes, as sound bars */}
-      <rect x="50" y="58" width="13" height="32" rx="6.5" fill="#17200a" />
-      <rect x="88" y="58" width="13" height="32" rx="6.5" fill="#17200a" />
+      <rect
+        x="50"
+        y="58"
+        width="13"
+        height="32"
+        rx="6.5"
+        className="fill-on-accent"
+      />
+      <rect
+        x="88"
+        y="58"
+        width="13"
+        height="32"
+        rx="6.5"
+        className="fill-on-accent"
+      />
       <path
         d="M58 106c10 12 25 12 35 0"
-        stroke="#17200a"
+        className="stroke-on-accent"
         strokeWidth="7"
         strokeLinecap="round"
       />

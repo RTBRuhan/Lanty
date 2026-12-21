@@ -504,6 +504,9 @@ pub struct AppSettings {
     pub app_language: String,
     #[serde(default = "default_theme")]
     pub theme: Theme,
+    /// `#rrggbb`. The interface derives its palette from it (`accent.ts`).
+    #[serde(default = "default_accent_color")]
+    pub accent_color: String,
     #[serde(default)]
     pub experimental_enabled: bool,
     #[serde(default)]
@@ -530,6 +533,14 @@ pub struct AppSettings {
     /// dictation started in when it was lost. See `paste_target`. Windows only.
     #[serde(default = "default_smart_paste")]
     pub smart_paste: bool,
+    /// Watch pasted text for spelling fixes and reuse them. See
+    /// `correction_watch`. Windows only.
+    #[serde(default = "default_learn_corrections")]
+    pub learn_corrections: bool,
+    /// Shaking the mouse right after a paste takes it back. See
+    /// `shake_undo`. Windows only.
+    #[serde(default)]
+    pub shake_to_undo: bool,
     #[serde(default = "default_typing_tool")]
     pub typing_tool: TypingTool,
     #[serde(default)]
@@ -698,6 +709,10 @@ fn default_smart_paste() -> bool {
     true
 }
 
+fn default_learn_corrections() -> bool {
+    true
+}
+
 fn default_auto_submit() -> bool {
     false
 }
@@ -720,6 +735,18 @@ fn default_sound_theme() -> SoundTheme {
 
 fn default_theme() -> Theme {
     Theme::System
+}
+
+/// Lime. Keep in sync with `DEFAULT_ACCENT` in `src/lib/utils/accent.ts`.
+fn default_accent_color() -> String {
+    "#a3e635".to_string()
+}
+
+/// `value` as lowercase `#rrggbb`, or `None` if it isn't a color.
+pub fn parse_accent_color(value: &str) -> Option<String> {
+    let digits = value.strip_prefix('#')?;
+    (digits.len() == 6 && digits.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then(|| value.to_ascii_lowercase())
 }
 
 fn default_post_process_enabled() -> bool {
@@ -1066,6 +1093,7 @@ pub fn get_default_settings() -> AppSettings {
         append_trailing_space: false,
         app_language: default_app_language(),
         theme: default_theme(),
+        accent_color: default_accent_color(),
         experimental_enabled: false,
         lazy_stream_close: false,
         airpods_mode: false,
@@ -1075,6 +1103,8 @@ pub fn get_default_settings() -> AppSettings {
         paste_delay_after_ms: default_paste_delay_after_ms(),
         reliable_paste: default_reliable_paste(),
         smart_paste: default_smart_paste(),
+        learn_corrections: default_learn_corrections(),
+        shake_to_undo: false,
         typing_tool: default_typing_tool(),
         external_script_path: None,
         filler_word_removal_enabled: default_filler_word_removal_enabled(),
@@ -1812,6 +1842,14 @@ mod tests {
                 serde_json::to_value(&salvaged).unwrap(),
                 default_settings_json()
             );
+        }
+    }
+
+    #[test]
+    fn accent_color_accepts_only_full_hex() {
+        assert_eq!(parse_accent_color("#A3E635").as_deref(), Some("#a3e635"));
+        for bad in ["", "red", "#fff", "a3e635", "#a3e63g", "#a3e6350", "#a3e6é"] {
+            assert_eq!(parse_accent_color(bad), None, "{bad:?}");
         }
     }
 

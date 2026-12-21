@@ -88,6 +88,8 @@ pub enum Target {
 
 #[cfg(target_os = "windows")]
 pub use windows_impl::{capture, prepare, release_modifiers};
+#[cfg(target_os = "windows")]
+pub(crate) use windows_impl::{same, start_automation};
 
 #[cfg(target_os = "windows")]
 mod windows_impl {
@@ -214,7 +216,8 @@ mod windows_impl {
         }
     }
 
-    unsafe fn start_automation() -> windows::core::Result<IUIAutomation> {
+    /// Also sets up COM on the calling thread.
+    pub(crate) unsafe fn start_automation() -> windows::core::Result<IUIAutomation> {
         CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
         // AttachThreadInput needs this thread to have a message queue.
         let mut msg = MSG::default();
@@ -261,7 +264,7 @@ mod windows_impl {
         target
     }
 
-    unsafe fn same(
+    pub(crate) unsafe fn same(
         automation: &IUIAutomation,
         a: &IUIAutomationElement,
         b: &IUIAutomationElement,

@@ -15,6 +15,7 @@
   "sidebar": {
     "general": "General",
     "models": "Models",
+    "dictionary": "Dictionary",
     "advanced": "Advanced",
     "postProcessing": "Post Process",
     "history": "History",
@@ -389,7 +390,8 @@
           "push_to_talk": "Records while you hold the shortcut",
           "toggle": "Tap the shortcut to start recording, tap again to stop"
         }
-      }
+      },
+      "shortcuts": "Shortcuts"
     },
     "models": {
       "title": "Models",
@@ -543,6 +545,10 @@
       "smartPaste": {
         "title": "Smart Paste",
         "description": "Paste into the text box you were using when you started talking, even if you clicked away since. A text box you select in the meantime wins. If there is none, the text stays on your clipboard."
+      },
+      "shakeToUndo": {
+        "title": "Shake to Undo",
+        "description": "Shake the mouse hard within 10 seconds of a paste to take it back. With part of it selected, only that part is deleted."
       },
       "typingTool": {
         "title": "Typing Tool",
@@ -889,7 +895,7 @@
       "sourceCode": {
         "title": "Handy Source Code",
         "description": "View the original project Lanty is built on",
-        "button": "View on GitHub"
+        "button": "Handy on GitHub"
       },
       "supportDevelopment": {
         "title": "Built on Handy",
@@ -903,7 +909,36 @@
           "description": "High-performance tensor library for on-device machine learning inference",
           "details": "Lanty's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
         }
-      }
+      },
+      "credits": {
+        "title": "Credits",
+        "author": {
+          "title": "Made by",
+          "description": "Lanty is made by RTB Ruhan.",
+          "button": "Visit website"
+        }
+      },
+      "app": "App"
+    },
+    "dictionary": {
+      "learned": {
+        "title": "Learned words",
+        "description": "When you fix a word Lanty pasted, it writes it your way next time."
+      },
+      "learn": {
+        "title": "Learn from my corrections",
+        "description": "For a short while after each paste, Lanty reads the text box to spot your fixes. Only the corrected word is kept, in Data/learned_words.json. Everyday words and rewording are never learned."
+      },
+      "add": {
+        "title": "Add a word",
+        "description": "What Lanty writes now, and how you want it written instead.",
+        "heard": "Lanty writes",
+        "written": "You want",
+        "button": "Add"
+      },
+      "empty": "Nothing learned yet. Fix a misspelled name after a paste, and it shows up here.",
+      "remove": "Forget {{word}}",
+      "vocabulary": "Vocabulary"
     }
   },
   "footer": {
@@ -979,12 +1014,28 @@
     "description": "Change the language of the Lanty interface"
   },
   "theme": {
+    "group": "Appearance",
     "title": "Application Theme",
     "description": "Choose whether Lanty follows your system theme or stays light or dark",
     "options": {
       "system": "System",
       "light": "Light",
       "dark": "Dark"
+    },
+    "accent": {
+      "title": "Color",
+      "description": "Lanty's color. Pick one, or use the last circle to choose any color you like. The app and tray icons stay lime.",
+      "custom": "Custom color",
+      "presets": {
+        "lime": "Lime",
+        "mint": "Mint",
+        "sky": "Sky",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "pink": "Pink",
+        "orange": "Orange",
+        "silver": "Silver"
+      }
     }
   },
   "overlay": {
@@ -1002,5 +1053,14 @@
     "learnMore": "How to fix",
     "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
+  },
+  "pages": {
+    "general": "Your shortcut, languages, sound and look.",
+    "history": "Everything you dictated, with its recording.",
+    "dictionary": "Words Lanty spells your way.",
+    "advanced": "How Lanty starts, pastes and transcribes.",
+    "postprocessing": "Let an AI model tidy up what you said.",
+    "debug": "Tools for finding out what went wrong.",
+    "about": "Version, language, credits and where your data is."
   }
 }

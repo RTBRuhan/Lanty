@@ -520,8 +520,12 @@ impl ShortcutAction for TranscribeAction {
 
         // First, while the user's text box still has the focus.
         #[cfg(target_os = "windows")]
-        if get_settings(app).smart_paste {
-            crate::paste_target::capture();
+        {
+            crate::correction_watch::finish();
+            crate::shake_undo::finish();
+            if get_settings(app).smart_paste {
+                crate::paste_target::capture();
+            }
         }
 
         // Load model in the background
@@ -803,7 +807,11 @@ impl ShortcutAction for TranscribeAction {
                     let transcription_result = tm.transcribe_recording(samples);
                     #[cfg(feature = "test-transcript")]
                     let transcription_result = match std::env::var("LANTY_TEST_TRANSCRIPT") {
-                        Ok(text) => transcription_result.map(|t| Transcription { text, ..t }),
+                        // Learned words still apply, as they would to a real one.
+                        Ok(text) => transcription_result.map(|t| Transcription {
+                            text: crate::learned_words::apply(text),
+                            ..t
+                        }),
                         Err(_) => transcription_result,
                     };
 

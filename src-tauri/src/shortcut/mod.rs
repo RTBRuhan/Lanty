@@ -665,6 +665,19 @@ pub fn change_theme_setting(app: AppHandle, theme: String) -> Result<(), String>
     Ok(())
 }
 
+#[tauri::command]
+#[specta::specta]
+pub fn change_accent_color_setting(app: AppHandle, color: String) -> Result<(), String> {
+    let color = settings::parse_accent_color(&color)
+        .ok_or_else(|| format!("Invalid accent color '{color}'"))?;
+    let mut settings = settings::get_settings(&app);
+    settings.accent_color = color.clone();
+    settings::write_settings(&app, settings);
+    // As for the theme: the recording overlay has its own document.
+    let _ = app.emit("accent-changed", color);
+    Ok(())
+}
+
 /// Applies the appearance setting to the native window chrome (title bar), which
 /// CSS `data-theme` cannot reach. `System` clears the override so the window
 /// follows the OS. Call this on startup and whenever the setting changes to keep
@@ -996,6 +1009,24 @@ pub fn change_reliable_paste_setting(app: AppHandle, enabled: bool) -> Result<()
 pub fn change_smart_paste_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.smart_paste = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_learn_corrections_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.learn_corrections = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_shake_to_undo_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.shake_to_undo = enabled;
     settings::write_settings(&app, settings);
     Ok(())
 }

@@ -15,6 +15,7 @@
   "sidebar": {
     "general": "Общие",
     "models": "Модели",
+    "dictionary": "Dictionary",
     "advanced": "Продвинутые",
     "postProcessing": "Постобработка",
     "history": "История",
@@ -389,7 +390,8 @@
           "push_to_talk": "Записывает, пока сочетание клавиш удерживается",
           "toggle": "Нажмите сочетание клавиш, чтобы начать запись, нажмите ещё раз, чтобы остановить"
         }
-      }
+      },
+      "shortcuts": "Shortcuts"
     },
     "models": {
       "title": "Модели",
@@ -543,6 +545,10 @@
       "smartPaste": {
         "title": "Smart Paste",
         "description": "Paste into the text box you were using when you started talking, even if you clicked away since. A text box you select in the meantime wins. If there is none, the text stays on your clipboard."
+      },
+      "shakeToUndo": {
+        "title": "Shake to Undo",
+        "description": "Shake the mouse hard within 10 seconds of a paste to take it back. With part of it selected, only that part is deleted."
       },
       "typingTool": {
         "title": "Инструмент ввода",
@@ -903,7 +909,36 @@
           "description": "Высокопроизводительная модель автоматического распознавания речи OpenAI Whisper",
           "details": "Lanty использует ggml для быстрого локального преобразования речи в текст. Спасибо великолепной работе Георгия Герганова и участников."
         }
-      }
+      },
+      "credits": {
+        "title": "Credits",
+        "author": {
+          "title": "Made by",
+          "description": "Lanty is made by RTB Ruhan.",
+          "button": "Visit website"
+        }
+      },
+      "app": "App"
+    },
+    "dictionary": {
+      "learned": {
+        "title": "Learned words",
+        "description": "When you fix a word Lanty pasted, it writes it your way next time."
+      },
+      "learn": {
+        "title": "Learn from my corrections",
+        "description": "For a short while after each paste, Lanty reads the text box to spot your fixes. Only the corrected word is kept, in Data/learned_words.json. Everyday words and rewording are never learned."
+      },
+      "add": {
+        "title": "Add a word",
+        "description": "What Lanty writes now, and how you want it written instead.",
+        "heard": "Lanty writes",
+        "written": "You want",
+        "button": "Add"
+      },
+      "empty": "Nothing learned yet. Fix a misspelled name after a paste, and it shows up here.",
+      "remove": "Forget {{word}}",
+      "vocabulary": "Vocabulary"
     }
   },
   "footer": {
@@ -979,12 +1014,28 @@
     "description": "Изменить язык интерфейса Lanty"
   },
   "theme": {
+    "group": "Appearance",
     "title": "Тема приложения",
     "description": "Выберите, следует ли Lanty системной теме или остаётся светлым либо тёмным",
     "options": {
       "system": "Системная",
       "light": "Светлая",
       "dark": "Тёмная"
+    },
+    "accent": {
+      "title": "Color",
+      "description": "Lanty's color. Pick one, or use the last circle to choose any color you like. The app and tray icons stay lime.",
+      "custom": "Custom color",
+      "presets": {
+        "lime": "Lime",
+        "mint": "Mint",
+        "sky": "Sky",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "pink": "Pink",
+        "orange": "Orange",
+        "silver": "Silver"
+      }
     }
   },
   "overlay": {
@@ -1002,5 +1053,14 @@
     "learnMore": "Как это исправить",
     "recorderBlocked": "Сейчас нельзя записать сочетание клавиш — Secure Input в macOS блокирует события клавиш. Сначала устраните предупреждение о Secure Input.",
     "dismiss": "Скрыть"
+  },
+  "pages": {
+    "general": "Your shortcut, languages, sound and look.",
+    "history": "Everything you dictated, with its recording.",
+    "dictionary": "Words Lanty spells your way.",
+    "advanced": "How Lanty starts, pastes and transcribes.",
+    "postprocessing": "Let an AI model tidy up what you said.",
+    "debug": "Tools for finding out what went wrong.",
+    "about": "Version, language, credits and where your data is."
   }
 }
