@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf8" /><title>e2e</title>
+<body style="font: 20px sans-serif; height: 900px">
+  <p>Lanty paste test</p>
+  <input id="a" placeholder="first" /><br /><br /><input
+    id="b"
+    placeholder="second"
+  /><br /><br />
+  <div id="c" contenteditable style="border: 1px solid; height: 60px"></div>
+  <br /><button id="btn">button</button>
+  <script>
+    const $ = (i) => document.getElementById(i),
+      q = new URLSearchParams(location.search);
+    $("a").value = "";
+    const start = q.get("start"),
+      then = q.get("then");
+    const upd = () => {
+      document.title =
+        "E2E|a=" +
+        $("a").value +
+        "|b=" +
+        $("b").value +
+        "|c=" +
+        $("c").innerText.trim() +
+        "|focus=" +
+        (document.activeElement.id || "body") +
+        "|has=" +
+        document.hasFocus();
+    };
+    setInterval(upd, 50);
+    const go = (i) => {
+      if (i === "body") document.activeElement.blur();
+      else $(i).focus();
+    };
+    addEventListener("load", () => {
+      go(start);
+    });
+    addEventListener("focus", () => {
+      if (!window.done && document.activeElement === document.body) go(start);
+    });
+    addEventListener("keydown", (e) => {
+      if (e.key === "F9") {
+        e.preventDefault();
+        window.done = 1;
+        go(then);
+      }
+    });
+  </script>
+</body>

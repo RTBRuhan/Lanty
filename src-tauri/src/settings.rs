@@ -1,4 +1,3 @@
-use crate::utils;
 use log::{debug, warn};
 use serde::de::{self, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
@@ -525,8 +524,12 @@ pub struct AppSettings {
     /// Debug-gated ("beta") receipt-sequenced paste: restore the clipboard only
     /// after the target app actually reads the transcript, instead of after a
     /// fixed delay. See `paste_tx`. macOS and Windows only.
-    #[serde(default)]
+    #[serde(default = "default_reliable_paste")]
     pub reliable_paste: bool,
+    /// Before pasting, make sure a text box has the focus: return to the one
+    /// dictation started in when it was lost. See `paste_target`. Windows only.
+    #[serde(default = "default_smart_paste")]
+    pub smart_paste: bool,
     #[serde(default = "default_typing_tool")]
     pub typing_tool: TypingTool,
     #[serde(default)]
@@ -605,7 +608,7 @@ fn default_autostart_enabled() -> bool {
 }
 
 fn default_update_checks_enabled() -> bool {
-    true
+    false
 }
 
 fn default_show_whats_new_on_update() -> bool {
@@ -684,6 +687,15 @@ fn default_paste_delay_after_ms() -> u64 {
     return 500;
     #[cfg(not(target_os = "linux"))]
     return 60;
+}
+
+fn default_reliable_paste() -> bool {
+    // Knowing whether a paste landed depends on it.
+    cfg!(target_os = "windows")
+}
+
+fn default_smart_paste() -> bool {
+    true
 }
 
 fn default_auto_submit() -> bool {
@@ -1061,7 +1073,8 @@ pub fn get_default_settings() -> AppSettings {
         show_tray_icon: default_show_tray_icon(),
         paste_delay_ms: default_paste_delay_ms(),
         paste_delay_after_ms: default_paste_delay_after_ms(),
-        reliable_paste: false,
+        reliable_paste: default_reliable_paste(),
+        smart_paste: default_smart_paste(),
         typing_tool: default_typing_tool(),
         external_script_path: None,
         filler_word_removal_enabled: default_filler_word_removal_enabled(),
@@ -1461,19 +1474,15 @@ fn self_update_possible() -> bool {
 }
 
 #[cfg(not(target_os = "linux"))]
+#[allow(dead_code)] // Kept for upstream merges; Lanty has no updater.
 fn self_update_possible() -> bool {
     true
 }
 
-/// Update checks are forced off (without touching the persisted setting) when
-/// `HANDY_DISABLE_UPDATER` is set — e.g. by the Nix package, since self-update
-/// can't work against an immutable /nix/store install — or when this build
-/// cannot install its own update (see `linux_self_update_possible`).
+/// Always on: every update check, toggle and tray item is disabled by this.
 pub fn update_checks_forced_disabled() -> bool {
-    use std::sync::OnceLock;
-    static IS_UPDATER_DISABLED: OnceLock<bool> = OnceLock::new();
-    *IS_UPDATER_DISABLED
-        .get_or_init(|| utils::env_flag_enabled("HANDY_DISABLE_UPDATER") || !self_update_possible())
+    // Lanty has no update server. Handy's would replace Lanty with Handy.
+    true
 }
 
 /// Effective updater state: the user's stored preference, overridden to `false`

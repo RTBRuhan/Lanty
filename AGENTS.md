@@ -259,3 +259,7 @@ See the [Troubleshooting](README.md#troubleshooting) section in README.md.
 - **Full contributor workflow:** [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Commits:** Use conventional commit prefixes (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`). Focus the message on _why_, not _what_.
+
+## Lanty
+
+This is Lanty, a fork of Handy. Read [STATUS.md](STATUS.md) first: it has the decisions, file map and build steps. Never push or publish without Ruhan's OK, and never use Handy's name, logo or mascot in the product.

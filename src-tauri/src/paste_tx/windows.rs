@@ -25,7 +25,7 @@ use windows::Win32::Foundation::{
     SetLastError, ERROR_SUCCESS, HANDLE, HGLOBAL, HINSTANCE, HWND, LPARAM, LRESULT, WPARAM,
 };
 
-use super::{evaluate, send_chord, TxState, WaitDecision};
+use super::{evaluate, send_chord, SharedTx, TxState, WaitDecision};
 use crate::clipboard::send_return_key;
 use crate::input::EnigoState;
 use crate::settings::{AutoSubmitKey, ClipboardHandling, PasteMethod};
@@ -64,7 +64,7 @@ struct SavedFormat {
 }
 
 pub(super) struct WinTxShared {
-    state: Mutex<TxState>,
+    state: SharedTx,
     text: String,
     snapshot: Mutex<Vec<SavedFormat>>,
     /// Copied HBITMAP (as raw usize), restored via SetClipboardData.
@@ -235,7 +235,7 @@ fn flush_pending() {
     let sequence = *previous.sequence.lock().unwrap();
     let still_ours = unsafe { GetClipboardSequenceNumber() } == sequence;
     if still_ours {
-        unsafe { settle_clipboard(&previous) };
+        unsafe { settle_clipboard(&previous, previous.preserve_transcript) };
     }
 }
 
@@ -243,8 +243,8 @@ fn flush_pending() {
 /// restore the snapshot, or — for ClipboardHandling::CopyToClipboard — replace
 /// the concealed promise with plain transcript text, so clipboard history and
 /// managers record it and it survives this transaction's window going away.
-unsafe fn settle_clipboard(shared: &WinTxShared) {
-    if !shared.preserve_transcript {
+unsafe fn settle_clipboard(shared: &WinTxShared, keep_transcript: bool) {
+    if !keep_transcript {
         restore_snapshot(shared);
         return;
     }
@@ -433,13 +433,14 @@ fn on_timer(_hwnd: HWND, shared: &WinTxShared) {
         return;
     }
 
-    let (receipt, ownership_lost, injection_failed) = {
+    let (receipt, unread, ownership_lost, injection_failed) = {
         let st = match shared.state.lock() {
             Ok(st) => st,
             Err(_) => return,
         };
         (
             st.any_receipt_after_injection(),
+            st.unread(),
             st.ownership_lost,
             st.injection_failed,
         )
@@ -449,9 +450,9 @@ fn on_timer(_hwnd: HWND, shared: &WinTxShared) {
     } else if receipt {
         info!("[reliable-paste] settling: reads went quiet");
     } else if injection_failed {
-        info!("[reliable-paste] settling: chord injection failed, restoring quickly");
+        info!("[reliable-paste] settling: chord injection failed");
     } else {
-        info!("[reliable-paste] settling: no read within timeout, restoring anyway");
+        info!("[reliable-paste] settling: no read within timeout");
     }
 
     // Auto-submit only once the target demonstrably read the transcript;
@@ -463,7 +464,8 @@ fn on_timer(_hwnd: HWND, shared: &WinTxShared) {
     let sequence = *shared.sequence.lock().unwrap();
     let still_ours = !ownership_lost && unsafe { GetClipboardSequenceNumber() } == sequence;
     if still_ours {
-        unsafe { settle_clipboard(shared) };
+        // A transcript nobody read stays available for a manual Ctrl+V.
+        unsafe { settle_clipboard(shared, shared.preserve_transcript || unread) };
     } else {
         info!("[reliable-paste] clipboard changed externally; leaving it untouched");
     }
@@ -579,9 +581,9 @@ pub(super) fn run(
     auto_submit: bool,
     auto_submit_key: AutoSubmitKey,
     clipboard_handling: ClipboardHandling,
-) -> Result<(), String> {
+) -> Result<SharedTx, String> {
     let shared = Arc::new(WinTxShared {
-        state: Mutex::new(TxState::new()),
+        state: Arc::new(Mutex::new(TxState::new())),
         text: text.to_string(),
         snapshot: Mutex::new(Vec::new()),
         saved_bitmap: Mutex::new(None),
@@ -620,5 +622,5 @@ pub(super) fn run(
         }
     }
 
-    Ok(())
+    Ok(shared.state.clone())
 }

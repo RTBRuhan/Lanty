@@ -882,8 +882,11 @@ fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PasteOutcome {
     Pasted,
-    /// The focused window takes no input from Handy, so nothing arrived.
+    /// The focused window takes no input from Lanty, so nothing arrived.
     Blocked,
+    /// No text box was found, or the app never picked up the text. The
+    /// transcript is on the clipboard.
+    LeftOnClipboard,
 }
 
 /// Whether `paste_method` works by sending keystrokes to the focused window.
@@ -901,7 +904,28 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
 /// thread: it sleeps between steps (input injection hops via `with_enigo`).
 pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
-    let settings = get_settings(&app_handle);
+    #[allow(unused_mut)]
+    let mut settings = get_settings(&app_handle);
+
+    #[allow(unused_mut)]
+    let mut no_text_box = false;
+    #[cfg(target_os = "windows")]
+    if sends_keys(settings.paste_method) {
+        if settings.smart_paste {
+            no_text_box = crate::paste_target::prepare() == crate::paste_target::Target::NoTextBox;
+            if no_text_box {
+                // Still send Ctrl+V: some apps focus their text box on it. But
+                // don't take the transcript back off the clipboard, and don't
+                // press Enter or type letters into something that isn't text.
+                settings.clipboard_handling = ClipboardHandling::CopyToClipboard;
+                settings.auto_submit = false;
+                if settings.paste_method == PasteMethod::Direct {
+                    settings.paste_method = PasteMethod::None;
+                }
+            }
+        }
+        crate::paste_target::release_modifiers();
+    }
 
     // Windows drops the keystrokes Handy sends to an elevated window and may
     // not say so, so ask before pasting instead of trusting the result. The
@@ -910,7 +934,13 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
         sends_keys(settings.paste_method) && crate::utils::foreground_window_is_elevated();
     let result = paste_as_configured(text, app_handle, settings);
     if !blocked {
-        return result.map(|()| PasteOutcome::Pasted);
+        return result.map(|delivered| {
+            if delivered && !no_text_box {
+                PasteOutcome::Pasted
+            } else {
+                PasteOutcome::LeftOnClipboard
+            }
+        });
     }
     if let Err(e) = result {
         log::warn!("Paste into an elevated window failed: {e}");
@@ -918,11 +948,12 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     Ok(PasteOutcome::Blocked)
 }
 
+/// Returns `false` when it's certain that no app picked up the text.
 fn paste_as_configured(
     text: String,
     app_handle: AppHandle,
     settings: AppSettings,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     let paste_method = settings.paste_method;
     let paste_delay_ms = settings.paste_delay_ms;
     let paste_delay_after_ms = settings.paste_delay_after_ms;
@@ -979,7 +1010,12 @@ fn paste_as_configured(
                     )
                 });
                 match reliable_result {
-                    Ok(()) => return Ok(()),
+                    Ok(tx) => {
+                        return Ok(!tx.is_some_and(|tx| {
+                            crate::paste_tx::wait_for_delivery(&tx)
+                                == crate::paste_tx::Delivery::Unread
+                        }))
+                    }
                     Err(e) => {
                         log::warn!("Reliable paste unavailable ({e}); falling back to legacy paste")
                     }
@@ -1018,7 +1054,7 @@ fn paste_as_configured(
         write_text_to_clipboard(&app_handle, &text)?;
     }
 
-    Ok(())
+    Ok(true)
 }
 
 #[cfg(test)]

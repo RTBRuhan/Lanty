@@ -19,6 +19,8 @@ mod managers;
 mod memory;
 mod notices;
 mod overlay;
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+mod paste_target;
 mod paste_tx;
 pub mod portable;
 #[cfg(target_os = "linux")]
@@ -244,7 +246,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     // Choose the appropriate initial icon based on theme
     let initial_icon_path = tray::get_icon_path(initial_theme, tray::TrayIconState::Idle, false);
 
-    let mut tray_builder = TrayIconBuilder::with_id("handy")
+    let mut tray_builder = TrayIconBuilder::with_id("lanty")
         .icon(
             Image::from_path(
                 app_handle
@@ -713,6 +715,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_paste_delay_ms_setting,
             shortcut::change_paste_delay_after_ms_setting,
             shortcut::change_reliable_paste_setting,
+            shortcut::change_smart_paste_setting,
             shortcut::change_paste_method_setting,
             shortcut::get_available_typing_tools,
             shortcut::change_typing_tool_setting,
@@ -878,11 +881,11 @@ pub fn run(cli_args: CliArgs) {
                     Target::new(if let Some(data_dir) = portable::data_dir() {
                         TargetKind::Folder {
                             path: data_dir.join("logs"),
-                            file_name: Some("handy".into()),
+                            file_name: Some("lanty".into()),
                         }
                     } else {
                         TargetKind::LogDir {
-                            file_name: Some("handy".into()),
+                            file_name: Some("lanty".into()),
                         }
                     })
                     .filter(|metadata| {
@@ -1020,7 +1023,7 @@ pub fn run(cli_args: CliArgs) {
             // for portable mode (redirects WebView2 cache to portable Data dir)
             let mut win_builder =
                 tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("/".into()))
-                    .title("Handy")
+                    .title("Lanty")
                     .inner_size(utils::MAIN_WINDOW_SIZE.0, utils::MAIN_WINDOW_SIZE.1)
                     .min_inner_size(utils::MAIN_WINDOW_SIZE.0, utils::MAIN_WINDOW_SIZE.1)
                     .resizable(true)

@@ -1,8 +1,6 @@
-//! Portable mode support for Handy.
-//!
-//! When a file named `portable` exists next to the executable, all user data
-//! (settings, models, recordings, database, logs) is stored in a `Data/`
-//! directory alongside the executable instead of `%APPDATA%`.
+//! Lanty is always portable: settings, models, recordings, the database and
+//! logs live in a `Data/` folder next to the executable, never in `%APPDATA%`.
+//! Moving or copying the folder moves everything with it.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -11,45 +9,35 @@ use tauri::Manager;
 static PORTABLE_DATA_DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
 static PREVIOUS_HF_HOME: OnceLock<Option<PathBuf>> = OnceLock::new();
 
-/// Detect portable mode by looking for a `portable` marker file next to the exe.
-/// Must be called once at startup before Tauri initializes.
+/// Set up the `Data/` folder. Must be called once at startup before Tauri
+/// initializes.
 pub fn init() {
     let previous_hf_home = std::env::var_os("HF_HOME").map(PathBuf::from);
     let _ = PREVIOUS_HF_HOME.set(previous_hf_home);
 
     PORTABLE_DATA_DIR.get_or_init(|| {
         let exe_path = std::env::current_exe().ok()?;
-        let exe_dir = exe_path.parent()?;
-
-        let marker_path = exe_dir.join("portable");
-        let data_dir = exe_dir.join("Data");
-
-        let is_portable = if is_valid_portable_marker(&marker_path) {
-            true
-        } else if marker_path.exists() && data_dir.exists() {
-            // Migration: v0.8.0 created an empty marker file. If we find an
-            // empty/invalid marker alongside an existing Data/ dir, this is a
-            // real portable install — upgrade the marker in place.
-            eprintln!("[portable] upgrading legacy empty marker to magic string");
-            let _ = std::fs::write(&marker_path, "Handy Portable Mode");
-            true
-        } else {
-            false
-        };
-
-        if is_portable {
-            if !data_dir.exists() {
-                std::fs::create_dir_all(&data_dir).ok()?;
-            }
-            let hf_home = hugging_face_home(&data_dir);
-            std::env::set_var("HF_HOME", &hf_home);
-            eprintln!("[portable] data dir: {}", data_dir.display());
-            eprintln!("[portable] Hugging Face home: {}", hf_home.display());
-            Some(data_dir)
-        } else {
-            None
+        let data_dir = portable_data_dir(&exe_path)?;
+        if let Err(e) = std::fs::create_dir_all(&data_dir) {
+            // Only where the folder can't be written to, such as a read-only
+            // drive. Lanty still starts, with its data in the user's profile.
+            eprintln!(
+                "[portable] can't create {}: {e}; using the user profile instead",
+                data_dir.display()
+            );
+            return None;
         }
+        let hf_home = hugging_face_home(&data_dir);
+        std::env::set_var("HF_HOME", &hf_home);
+        eprintln!("[portable] data dir: {}", data_dir.display());
+        eprintln!("[portable] Hugging Face home: {}", hf_home.display());
+        Some(data_dir)
     });
+}
+
+/// The data folder that belongs to an executable.
+fn portable_data_dir(exe_path: &Path) -> Option<PathBuf> {
+    Some(exe_path.parent()?.join("Data"))
 }
 
 /// Return the Hugging Face home configured before portable mode redirected it.
@@ -69,7 +57,7 @@ fn hugging_face_home(data_dir: &Path) -> PathBuf {
     data_dir.join("huggingface")
 }
 
-/// Returns `true` if running in portable mode.
+/// Returns `true` unless the `Data/` folder could not be created.
 pub fn is_portable() -> bool {
     PORTABLE_DATA_DIR.get().and_then(|v| v.as_ref()).is_some()
 }
@@ -115,77 +103,17 @@ pub fn store_path(relative: &str) -> PathBuf {
     }
 }
 
-/// Check if a marker file path contains the portable magic string.
-/// Extracted for testability.
-fn is_valid_portable_marker(path: &std::path::Path) -> bool {
-    std::fs::read_to_string(path)
-        .map(|s| s.trim().starts_with("Handy Portable Mode"))
-        .unwrap_or(false)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Write;
 
     #[test]
-    fn test_valid_magic_string_enables_portable() {
-        let dir = std::env::temp_dir().join("handy_test_valid");
-        std::fs::create_dir_all(&dir).unwrap();
-        let marker = dir.join("portable");
-        let mut f = std::fs::File::create(&marker).unwrap();
-        write!(f, "Handy Portable Mode").unwrap();
-        assert!(is_valid_portable_marker(&marker));
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn test_empty_file_does_not_enable_portable() {
-        let dir = std::env::temp_dir().join("handy_test_empty");
-        std::fs::create_dir_all(&dir).unwrap();
-        let marker = dir.join("portable");
-        std::fs::File::create(&marker).unwrap();
-        assert!(!is_valid_portable_marker(&marker));
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn test_wrong_content_does_not_enable_portable() {
-        let dir = std::env::temp_dir().join("handy_test_wrong");
-        std::fs::create_dir_all(&dir).unwrap();
-        let marker = dir.join("portable");
-        let mut f = std::fs::File::create(&marker).unwrap();
-        write!(f, "some other content").unwrap();
-        assert!(!is_valid_portable_marker(&marker));
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn test_missing_file_does_not_enable_portable() {
-        let path = std::path::Path::new("/nonexistent/portable");
-        assert!(!is_valid_portable_marker(path));
-    }
-
-    #[test]
-    fn test_legacy_empty_marker_without_data_dir_does_not_enable_portable() {
-        // Empty marker alone (scoop scenario) — no Data/ dir → not portable
-        let dir = std::env::temp_dir().join("handy_test_legacy_no_data");
-        std::fs::create_dir_all(&dir).unwrap();
-        let marker = dir.join("portable");
-        std::fs::File::create(&marker).unwrap();
-        assert!(!is_valid_portable_marker(&marker));
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn test_magic_string_with_whitespace_enables_portable() {
-        let dir = std::env::temp_dir().join("handy_test_ws");
-        std::fs::create_dir_all(&dir).unwrap();
-        let marker = dir.join("portable");
-        let mut f = std::fs::File::create(&marker).unwrap();
-        write!(f, "  Handy Portable Mode\n").unwrap();
-        assert!(is_valid_portable_marker(&marker));
-        std::fs::remove_dir_all(dir).unwrap();
+    fn data_lives_next_to_the_executable() {
+        let dir = Path::new("portable-root");
+        assert_eq!(
+            portable_data_dir(&dir.join("lanty.exe")),
+            Some(dir.join("Data"))
+        );
     }
 
     #[test]

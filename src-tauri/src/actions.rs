@@ -518,6 +518,12 @@ impl ShortcutAction for TranscribeAction {
         let start_time = Instant::now();
         debug!("TranscribeAction::start called for binding: {}", binding_id);
 
+        // First, while the user's text box still has the focus.
+        #[cfg(target_os = "windows")]
+        if get_settings(app).smart_paste {
+            crate::paste_target::capture();
+        }
+
         // Load model in the background
         let tm = app.state::<Arc<TranscriptionManager>>();
         let rm = app.state::<Arc<AudioRecordingManager>>();
@@ -765,6 +771,13 @@ impl ShortcutAction for TranscribeAction {
                     return;
                 }
 
+                #[cfg(feature = "test-transcript")]
+                let samples = if samples.is_empty() {
+                    vec![0.0; 16_000]
+                } else {
+                    samples
+                };
+
                 if samples.is_empty() {
                     debug!("Recording produced no audio samples; skipping persistence");
                     // Tear down any streaming worker so its channel doesn't leak
@@ -788,6 +801,11 @@ impl ShortcutAction for TranscribeAction {
                     // as an error, so it never starts a batch run.
                     let transcription_time = Instant::now();
                     let transcription_result = tm.transcribe_recording(samples);
+                    #[cfg(feature = "test-transcript")]
+                    let transcription_result = match std::env::var("LANTY_TEST_TRANSCRIPT") {
+                        Ok(text) => transcription_result.map(|t| Transcription { text, ..t }),
+                        Err(_) => transcription_result,
+                    };
 
                     // Await WAV save and verify
                     let wav_saved = match wav_handle.await {
@@ -939,6 +957,13 @@ impl ShortcutAction for TranscribeAction {
                                                     TranscriptionOutcome::Failed,
                                                     Some(Notice::new(
                                                         NoticeCode::PasteBlockedElevated,
+                                                        NoticeSource::Dictation,
+                                                    )),
+                                                ),
+                                                Ok(utils::PasteOutcome::LeftOnClipboard) => (
+                                                    TranscriptionOutcome::Failed,
+                                                    Some(Notice::new(
+                                                        NoticeCode::PasteLeftOnClipboard,
                                                         NoticeSource::Dictation,
                                                     )),
                                                 ),

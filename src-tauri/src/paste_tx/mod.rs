@@ -35,6 +35,7 @@
 // tests), but only the macOS/Windows platform modules consume all of it.
 #![cfg_attr(not(any(target_os = "macos", target_os = "windows")), allow(dead_code))]
 
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 #[cfg(target_os = "macos")]
@@ -126,6 +127,61 @@ impl TxState {
     pub fn any_receipt_after_injection(&self) -> bool {
         self.last_receipt_after_injection().is_some()
     }
+
+    /// The paste demonstrably didn't land: the chord went out (or couldn't)
+    /// and nobody has ever asked for the transcript.
+    pub fn unread(&self) -> bool {
+        self.receipts.is_empty() && !self.ownership_lost
+    }
+}
+
+/// A transaction the caller can follow after the chord is sent.
+pub(crate) type SharedTx = Arc<Mutex<TxState>>;
+
+/// Whether the target app picked up the transcript.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Delivery {
+    Read,
+    Unread,
+    /// Something else read the clipboard first, so the target's own read
+    /// can't be seen. Not a reason to report a failure.
+    Unknown,
+}
+
+/// How long the target gets to read the transcript before the paste counts as
+/// lost. Slow apps may still read it later; the transcript stays available.
+const DELIVERY_TIMEOUT: Duration = Duration::from_secs(2);
+
+fn delivery(state: &TxState) -> Option<Delivery> {
+    if state.any_receipt_after_injection() {
+        Some(Delivery::Read)
+    } else if !state.unread() || state.cancelled {
+        Some(Delivery::Unknown)
+    } else if state.injection_failed {
+        Some(Delivery::Unread)
+    } else {
+        None
+    }
+}
+
+/// Waits until the target reads the transcript or it's clear that it won't.
+/// Call off the main thread.
+pub(crate) fn wait_for_delivery(tx: &SharedTx) -> Delivery {
+    let deadline = Instant::now() + DELIVERY_TIMEOUT;
+    loop {
+        match tx.lock() {
+            Ok(state) => {
+                if let Some(delivery) = delivery(&state) {
+                    return delivery;
+                }
+            }
+            Err(_) => return Delivery::Unknown,
+        }
+        if Instant::now() >= deadline {
+            return Delivery::Unread;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
 }
 
 pub(crate) enum WaitDecision {
@@ -199,8 +255,8 @@ pub(crate) fn try_reliable_paste(
     auto_submit: bool,
     auto_submit_key: crate::settings::AutoSubmitKey,
     clipboard_handling: crate::settings::ClipboardHandling,
-) -> Result<(), String> {
-    platform::run(
+) -> Result<Option<SharedTx>, String> {
+    let started = platform::run(
         text,
         app_handle,
         paste_method,
@@ -208,7 +264,13 @@ pub(crate) fn try_reliable_paste(
         auto_submit,
         auto_submit_key,
         clipboard_handling,
-    )
+    );
+    // Only Windows reports back which transaction it started.
+    #[cfg(target_os = "macos")]
+    let started = started.map(|()| None);
+    #[cfg(target_os = "windows")]
+    let started = started.map(Some);
+    started
 }
 
 #[cfg(test)]
@@ -219,6 +281,31 @@ mod tests {
         let mut s = TxState::new();
         s.published_at = Instant::now() - published_ago;
         s
+    }
+
+    #[test]
+    fn delivery_needs_a_read_after_the_chord() {
+        let mut s = state_after_publish(Duration::from_millis(100));
+        s.injected_at = Some(Instant::now() - Duration::from_millis(50));
+        assert_eq!(delivery(&s), None);
+        s.receipts.push(Instant::now());
+        assert_eq!(delivery(&s), Some(Delivery::Read));
+    }
+
+    #[test]
+    fn a_read_before_the_chord_makes_delivery_unknown() {
+        let mut s = state_after_publish(Duration::from_millis(100));
+        s.receipts.push(Instant::now() - Duration::from_millis(80));
+        s.injected_at = Some(Instant::now() - Duration::from_millis(50));
+        assert_eq!(delivery(&s), Some(Delivery::Unknown));
+        assert!(!s.unread());
+    }
+
+    #[test]
+    fn a_chord_that_was_not_sent_is_unread() {
+        let mut s = state_after_publish(Duration::from_millis(10));
+        s.injection_failed = true;
+        assert_eq!(delivery(&s), Some(Delivery::Unread));
     }
 
     #[test]
