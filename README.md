@@ -20,7 +20,7 @@
 
 <p align="center">
   <img src="docs/lanty/dictionary.png" width="49%" alt="The Dictionary page, with a word Lanty learned" />
-  <img src="docs/lanty/advanced.png" width="49%" alt="The Advanced page, with Smart Paste" />
+  <img src="docs/lanty/pasting.png" width="49%" alt="The Pasting page, with Smart Paste, Smart Spacing and Mouse shake" />
 </p>
 
 ## Download
