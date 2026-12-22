@@ -16,6 +16,7 @@
     "general": "Obecné",
     "models": "Modely",
     "dictionary": "Dictionary",
+    "pasting": "Pasting",
     "advanced": "Pokročilé",
     "postProcessing": "Následné zpracování",
     "history": "Historie",
@@ -546,10 +547,6 @@
         "title": "Smart Paste",
         "description": "Paste into the text box you were using when you started talking, even if you clicked away since. A text box you select in the meantime wins. If there is none, the text stays on your clipboard."
       },
-      "shakeToUndo": {
-        "title": "Shake to Undo",
-        "description": "Shake the mouse hard within 10 seconds of a paste to take it back. With part of it selected, only that part is deleted."
-      },
       "typingTool": {
         "title": "Nástroj pro psaní",
         "description": "Vyberte, který linuxový nástroj pro psaní použít pro metodu přímého vložení. Auto automaticky zjistí a použije nejlepší dostupný nástroj pro váš systém.",
@@ -939,6 +936,49 @@
       "empty": "Nothing learned yet. Fix a misspelled name after a paste, and it shows up here.",
       "remove": "Forget {{word}}",
       "vocabulary": "Vocabulary"
+    },
+    "pasting": {
+      "fit": {
+        "title": "Landing in the right place"
+      },
+      "method": {
+        "title": "Method"
+      },
+      "smartSpacing": {
+        "title": "Smart Spacing",
+        "description": "Looks at the text around your cursor and adds the missing space before or after. In the middle of a sentence, it also starts with a small letter and leaves out the period. Names keep their capital."
+      },
+      "shake": {
+        "title": "Mouse shake",
+        "description": "Shake the mouse quickly left and right to do something without the keyboard.",
+        "chooseKeys": "Choose keys",
+        "shake_after_paste": {
+          "title": "Right after a paste",
+          "description": "What a shake does within 10 seconds of Lanty pasting something. It works once per paste; after that, \"Any other time\" applies."
+        },
+        "shake_anytime": {
+          "title": "Any other time",
+          "description": "What a shake does the rest of the time, in any app. Shakes are ignored in full-screen games and while a mouse button is down."
+        },
+        "actions": {
+          "none": "Nothing",
+          "undo": "Undo",
+          "backspace": "Backspace",
+          "delete": "Delete",
+          "paste": "Paste clipboard",
+          "paste_last": "Paste last dictation",
+          "shortcut": "Custom shortcut"
+        },
+        "strength": {
+          "title": "Shake strength",
+          "description": "How hard you have to shake. Choose Hard if it goes off by accident, Gentle if it misses your shakes.",
+          "options": {
+            "gentle": "Gentle",
+            "normal": "Normal",
+            "hard": "Hard"
+          }
+        }
+      }
     }
   },
   "footer": {
@@ -1058,9 +1098,10 @@
     "general": "Your shortcut, languages, sound and look.",
     "history": "Everything you dictated, with its recording.",
     "dictionary": "Words Lanty spells your way.",
-    "advanced": "How Lanty starts, pastes and transcribes.",
+    "advanced": "How Lanty starts and transcribes.",
     "postprocessing": "Let an AI model tidy up what you said.",
     "debug": "Tools for finding out what went wrong.",
-    "about": "Version, language, credits and where your data is."
+    "about": "Version, language, credits and where your data is.",
+    "pasting": "How your words get into the app you are using."
   }
 }

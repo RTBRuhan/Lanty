@@ -903,6 +903,8 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
 /// Pastes `text` into the focused app. Call from a worker thread, never the main
 /// thread: it sleeps between steps (input injection hops via `with_enigo`).
 pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
+    #[allow(unused_mut)]
+    let mut text = text;
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     #[allow(unused_mut)]
     let mut settings = get_settings(&app_handle);
@@ -935,18 +937,21 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     #[cfg(target_os = "windows")]
     let landed = sends_keys(settings.paste_method) && !blocked && !no_text_box;
     #[cfg(target_os = "windows")]
-    let (watch, shake) = (
-        (landed && settings.learn_corrections).then(|| (app_handle.clone(), text.clone())),
-        landed && settings.shake_to_undo,
-    );
+    if landed && settings.smart_spacing {
+        text = crate::paste_target::fit_to_surroundings(text);
+        // One space is enough.
+        settings.append_trailing_space &= !text.ends_with(' ');
+    }
+    #[cfg(target_os = "windows")]
+    let watch = (landed && settings.learn_corrections).then(|| (app_handle.clone(), text.clone()));
     let result = paste_as_configured(text, app_handle, settings);
     #[cfg(target_os = "windows")]
     if matches!(result, Ok(true)) {
         if let Some((app, text)) = watch {
             crate::correction_watch::start(app, text);
         }
-        if shake {
-            crate::shake_undo::start();
+        if landed {
+            crate::mouse_shake::pasted();
         }
     }
     if !blocked {

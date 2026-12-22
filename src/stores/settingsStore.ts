@@ -153,7 +153,18 @@ const settingUpdaters: {
   smart_paste: (value) => commands.changeSmartPasteSetting(value as boolean),
   learn_corrections: (value) =>
     commands.changeLearnCorrectionsSetting(value as boolean),
-  shake_to_undo: (value) => commands.changeShakeToUndoSetting(value as boolean),
+  smart_spacing: (value) =>
+    commands.changeSmartSpacingSetting(value as boolean),
+  shake_after_paste: (value) =>
+    commands.changeShakeSetting("shake_after_paste", value as string),
+  shake_anytime: (value) =>
+    commands.changeShakeSetting("shake_anytime", value as string),
+  shake_after_paste_shortcut: (value) =>
+    commands.changeShakeSetting("shake_after_paste_shortcut", value as string),
+  shake_anytime_shortcut: (value) =>
+    commands.changeShakeSetting("shake_anytime_shortcut", value as string),
+  shake_strength: (value) =>
+    commands.changeShakeSetting("shake_strength", value as string),
   reliable_paste: (value) =>
     commands.changeReliablePasteSetting(value as boolean),
   paste_method: (value) => commands.changePasteMethodSetting(value as string),

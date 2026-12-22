@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import {
   BookA,
+  ClipboardPaste,
   Cog,
   FlaskConical,
   History,
@@ -20,6 +21,7 @@ import {
   PostProcessingSettings,
   ModelsSettings,
   DictionarySettings,
+  PastingSettings,
 } from "./settings";
 
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
@@ -63,6 +65,12 @@ export const SECTIONS_CONFIG = {
     labelKey: "sidebar.dictionary",
     icon: BookA,
     component: DictionarySettings,
+    enabled: () => true,
+  },
+  pasting: {
+    labelKey: "sidebar.pasting",
+    icon: ClipboardPaste,
+    component: PastingSettings,
     enabled: () => true,
   },
   advanced: {

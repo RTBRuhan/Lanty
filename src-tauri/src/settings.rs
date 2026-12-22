@@ -169,6 +169,34 @@ pub enum PasteMethod {
     ExternalScript,
 }
 
+/// What shaking the mouse does.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ShakeAction {
+    #[default]
+    None,
+    /// Ctrl+Z, or delete the selected text.
+    Undo,
+    Backspace,
+    Delete,
+    /// Ctrl+V.
+    Paste,
+    /// Paste the last dictation again.
+    PasteLast,
+    /// Press the keys the user chose.
+    Shortcut,
+}
+
+/// How hard the mouse has to be shaken.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ShakeStrength {
+    Gentle,
+    #[default]
+    Normal,
+    Hard,
+}
+
 /// How the transcribe shortcut's key events drive a recording.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
 #[serde(rename_all = "snake_case")]
@@ -537,10 +565,23 @@ pub struct AppSettings {
     /// `correction_watch`. Windows only.
     #[serde(default = "default_learn_corrections")]
     pub learn_corrections: bool,
-    /// Shaking the mouse right after a paste takes it back. See
-    /// `shake_undo`. Windows only.
+    /// Fit spaces, the first capital and the final period to the text around
+    /// the cursor. See `smart_spacing`. Windows only.
+    #[serde(default = "default_smart_spacing")]
+    pub smart_spacing: bool,
+    /// What shaking the mouse does right after a paste, and at any other
+    /// time. See `mouse_shake`. Windows only.
     #[serde(default)]
-    pub shake_to_undo: bool,
+    pub shake_after_paste: ShakeAction,
+    #[serde(default)]
+    pub shake_anytime: ShakeAction,
+    /// The keys pressed when the action is `Shortcut`; empty until chosen.
+    #[serde(default)]
+    pub shake_after_paste_shortcut: String,
+    #[serde(default)]
+    pub shake_anytime_shortcut: String,
+    #[serde(default)]
+    pub shake_strength: ShakeStrength,
     #[serde(default = "default_typing_tool")]
     pub typing_tool: TypingTool,
     #[serde(default)]
@@ -710,6 +751,10 @@ fn default_smart_paste() -> bool {
 }
 
 fn default_learn_corrections() -> bool {
+    true
+}
+
+fn default_smart_spacing() -> bool {
     true
 }
 
@@ -1104,7 +1149,12 @@ pub fn get_default_settings() -> AppSettings {
         reliable_paste: default_reliable_paste(),
         smart_paste: default_smart_paste(),
         learn_corrections: default_learn_corrections(),
-        shake_to_undo: false,
+        smart_spacing: default_smart_spacing(),
+        shake_after_paste: ShakeAction::default(),
+        shake_anytime: ShakeAction::default(),
+        shake_after_paste_shortcut: String::new(),
+        shake_anytime_shortcut: String::new(),
+        shake_strength: ShakeStrength::default(),
         typing_tool: default_typing_tool(),
         external_script_path: None,
         filler_word_removal_enabled: default_filler_word_removal_enabled(),
@@ -1393,6 +1443,18 @@ fn apply_settings_migrations(
         && settings.transcribe_gpu_device.is_none()
     {
         settings.transcribe_accelerator = TranscribeAcceleratorSetting::Auto;
+        updated = true;
+    }
+
+    // One-time mouse shake migration: Lanty 1.1 had only a "shake to undo"
+    // switch, for right after a paste.
+    if settings_value.get("shake_after_paste").is_none()
+        && settings_value
+            .get("shake_to_undo")
+            .and_then(|v| v.as_bool())
+            == Some(true)
+    {
+        settings.shake_after_paste = ShakeAction::Undo;
         updated = true;
     }
 
@@ -1843,6 +1905,28 @@ mod tests {
                 default_settings_json()
             );
         }
+    }
+
+    #[test]
+    fn shake_to_undo_becomes_the_after_paste_action() {
+        let migrated = |stored: serde_json::Value| {
+            let mut settings = get_default_settings();
+            apply_settings_migrations(&mut settings, &stored);
+            (settings.shake_after_paste, settings.shake_anytime)
+        };
+        assert_eq!(
+            migrated(serde_json::json!({ "shake_to_undo": true })),
+            (ShakeAction::Undo, ShakeAction::None)
+        );
+        assert_eq!(
+            migrated(serde_json::json!({ "shake_to_undo": false })),
+            (ShakeAction::None, ShakeAction::None)
+        );
+        // Only once: a later choice stays.
+        assert_eq!(
+            migrated(serde_json::json!({ "shake_to_undo": true, "shake_after_paste": "none" })),
+            (ShakeAction::None, ShakeAction::None)
+        );
     }
 
     #[test]

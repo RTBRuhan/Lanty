@@ -20,6 +20,7 @@ mod learned_words;
 mod llm_client;
 mod managers;
 mod memory;
+mod mouse_shake;
 mod notices;
 mod overlay;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
@@ -30,9 +31,9 @@ pub mod portable;
 mod primary_selection;
 mod secure_input;
 mod settings;
-mod shake_undo;
 mod shortcut;
 mod signal_handle;
+mod smart_spacing;
 mod system_languages;
 mod transcription_coordinator;
 mod transcription_hook;
@@ -227,6 +228,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(history_manager.clone());
     app_handle.manage(tray::TrayState::new());
     app_handle.manage(TranscriptionJobManager::new(app_handle));
+    #[cfg(target_os = "windows")]
+    mouse_shake::configure(app_handle);
 
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
@@ -722,7 +725,8 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_reliable_paste_setting,
             shortcut::change_smart_paste_setting,
             shortcut::change_learn_corrections_setting,
-            shortcut::change_shake_to_undo_setting,
+            shortcut::change_shake_setting,
+            shortcut::change_smart_spacing_setting,
             learned_words::get_learned_words,
             learned_words::add_learned_word,
             learned_words::remove_learned_word,

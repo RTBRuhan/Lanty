@@ -87,14 +87,17 @@ pub enum Target {
 }
 
 #[cfg(target_os = "windows")]
-pub use windows_impl::{capture, prepare, release_modifiers};
+pub use windows_impl::{capture, fit_to_surroundings, prepare, release_modifiers};
 #[cfg(target_os = "windows")]
 pub(crate) use windows_impl::{same, start_automation};
 
 #[cfg(target_os = "windows")]
 mod windows_impl {
     use super::{plan, Plan, Situation, Target, TextInput};
+    use crate::correction_watch::Dictionary;
+    use crate::smart_spacing::Surroundings;
     use log::{debug, info, warn};
+    use std::cell::OnceCell;
     use std::sync::mpsc::{self, Receiver, Sender};
     use std::sync::Mutex;
     use std::thread;
@@ -121,6 +124,8 @@ mod windows_impl {
 
     /// Longest a paste waits for the checks before going ahead without them.
     const PREPARE_TIMEOUT: Duration = Duration::from_millis(1500);
+    /// Longest a paste waits to learn what's around the cursor.
+    const FIT_TIMEOUT: Duration = Duration::from_millis(800);
     /// Longest a single question to another app may take.
     const APP_TIMEOUT_MS: u32 = 400;
     /// How long the user gets to let go of the shortcut's modifier keys.
@@ -132,6 +137,7 @@ mod windows_impl {
     enum Request {
         Capture,
         Prepare(Sender<Target>),
+        Fit(String, Sender<String>),
     }
 
     static WORKER: Mutex<Option<Sender<Request>>> = Mutex::new(None);
@@ -180,6 +186,21 @@ mod windows_impl {
         })
     }
 
+    /// `text` with spaces, capital and period fitting the text around the
+    /// cursor; unchanged when that can't be read. Call after [`prepare`], off
+    /// the main thread.
+    pub fn fit_to_surroundings(text: String) -> String {
+        let (tx, rx) = mpsc::channel();
+        if !send(Request::Fit(text.clone(), tx)) {
+            return text;
+        }
+        rx.recv_timeout(FIT_TIMEOUT).unwrap_or_else(|_| {
+            warn!("[smart-spacing] the app didn't tell what's around the cursor in time");
+            *WORKER.lock().unwrap_or_else(|e| e.into_inner()) = None;
+            text
+        })
+    }
+
     struct Focus {
         /// Top-level window, for bringing it back to the front.
         window: HWND,
@@ -212,8 +233,88 @@ mod windows_impl {
                     let target = unsafe { choose_target(&automation, start.as_ref()) };
                     let _ = reply.send(target);
                 }
+                Request::Fit(text, reply) => {
+                    let _ = reply.send(unsafe { fit(&automation, text) });
+                }
             }
         }
+    }
+
+    unsafe fn fit(automation: &IUIAutomation, text: String) -> String {
+        let began = Instant::now();
+        let Some(around) = surroundings(automation) else {
+            debug!("[smart-spacing] can't read around the cursor");
+            return text;
+        };
+        // Opened only if a word is in question: it takes a moment.
+        let dictionary = OnceCell::new();
+        let is_everyday = |word: &str| {
+            dictionary
+                .get_or_init(|| Dictionary::open())
+                .as_ref()
+                .is_some_and(|d| d.has(word))
+        };
+        let fitted = crate::smart_spacing::fit(&text, &around, &is_everyday);
+        info!(
+            "[smart-spacing] adjusted: {} in {:?}",
+            fitted != text,
+            began.elapsed()
+        );
+        fitted
+    }
+
+    /// The text on both sides of the cursor or selection.
+    unsafe fn surroundings(automation: &IUIAutomation) -> Option<Surroundings> {
+        /// Enough to tell where a sentence stands.
+        const REACH: i32 = 40;
+        let element = automation.GetFocusedElement().ok()?;
+        if element.CurrentIsPassword().is_ok_and(BOOL::as_bool) {
+            return None;
+        }
+        // An empty box may offer its placeholder as text.
+        let empty = element
+            .GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)
+            .and_then(|value| value.CurrentValue())
+            .is_ok_and(|value| value.is_empty());
+        if empty {
+            return Some(Surroundings::default());
+        }
+        let text: IUIAutomationTextPattern = element.GetCurrentPatternAs(UIA_TextPatternId).ok()?;
+        let whole = text.DocumentRange().ok()?;
+        let cursor = text.GetSelection().ok()?.GetElement(0).ok()?;
+        let (start, end) = (TextPatternRangeEndpoint_Start, TextPatternRangeEndpoint_End);
+
+        let before = cursor.Clone().ok()?;
+        before.MoveEndpointByRange(end, &cursor, start).ok()?;
+        before
+            .MoveEndpointByUnit(start, TextUnit_Character, -REACH)
+            .ok()?;
+        // Some apps would go on into the page around the box.
+        if before.CompareEndpoints(start, &whole, start).ok()? < 0 {
+            before.MoveEndpointByRange(start, &whole, start).ok()?;
+        }
+        let after = cursor.Clone().ok()?;
+        after.MoveEndpointByRange(start, &cursor, end).ok()?;
+        after
+            .MoveEndpointByUnit(end, TextUnit_Character, REACH)
+            .ok()?;
+        if after.CompareEndpoints(end, &whole, end).ok()? > 0 {
+            after.MoveEndpointByRange(end, &whole, end).ok()?;
+        }
+
+        let read = |range: &IUIAutomationTextRange| {
+            let text = range.GetText(REACH * 4).ok()?.to_string();
+            Some(
+                text.replace("\r\n", "\n")
+                    // Line breaks, and pictures or empty paragraphs.
+                    .replace(['\r', '\u{b}', '\u{fffc}'], "\n")
+                    .replace('\u{200b}', ""),
+            )
+        };
+        Some(Surroundings {
+            before: read(&before)?,
+            after: read(&after)?,
+        })
     }
 
     /// Also sets up COM on the calling thread.

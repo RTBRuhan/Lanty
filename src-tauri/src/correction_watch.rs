@@ -156,7 +156,7 @@ fn normalize(text: &str) -> String {
 }
 
 /// Windows' own spell checker, to tell everyday words from names and terms.
-struct Dictionary {
+pub(crate) struct Dictionary {
     checkers: Vec<ISpellChecker>,
     /// Words the user added to Windows' dictionary: names and terms, not
     /// everyday words, though the checkers accept them.
@@ -164,7 +164,8 @@ struct Dictionary {
 }
 
 impl Dictionary {
-    unsafe fn open() -> Option<Self> {
+    /// COM must be set up on the calling thread.
+    pub(crate) unsafe fn open() -> Option<Self> {
         let factory: ISpellCheckerFactory =
             CoCreateInstance(&SpellCheckerFactory, None, CLSCTX_INPROC_SERVER).ok()?;
         let checkers: Vec<_> = crate::system_languages::system_languages()
@@ -181,7 +182,8 @@ impl Dictionary {
         })
     }
 
-    fn has(&self, word: &str) -> bool {
+    /// Whether `word`, in lowercase, is an everyday one.
+    pub(crate) fn has(&self, word: &str) -> bool {
         !self.added.contains(word) && self.checkers.iter().any(|checker| knows(checker, word))
     }
 }

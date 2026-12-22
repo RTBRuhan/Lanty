@@ -1022,11 +1022,40 @@ pub fn change_learn_corrections_setting(app: AppHandle, enabled: bool) -> Result
     Ok(())
 }
 
+/// Sets one of the `shake_*` settings, named by its key.
 #[tauri::command]
 #[specta::specta]
-pub fn change_shake_to_undo_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+pub fn change_shake_setting(app: AppHandle, key: String, value: String) -> Result<(), String> {
+    fn parsed<T: serde::de::DeserializeOwned>(value: &str) -> Result<T, String> {
+        serde_json::from_value(serde_json::Value::from(value)).map_err(|e| e.to_string())
+    }
     let mut settings = settings::get_settings(&app);
-    settings.shake_to_undo = enabled;
+    match key.as_str() {
+        "shake_after_paste" => settings.shake_after_paste = parsed(&value)?,
+        "shake_anytime" => settings.shake_anytime = parsed(&value)?,
+        "shake_strength" => settings.shake_strength = parsed(&value)?,
+        "shake_after_paste_shortcut" | "shake_anytime_shortcut" => {
+            #[cfg(target_os = "windows")]
+            crate::mouse_shake::check_shortcut(&value)?;
+            if key == "shake_anytime_shortcut" {
+                settings.shake_anytime_shortcut = value;
+            } else {
+                settings.shake_after_paste_shortcut = value;
+            }
+        }
+        other => return Err(format!("Unknown shake setting '{other}'")),
+    }
+    settings::write_settings(&app, settings);
+    #[cfg(target_os = "windows")]
+    crate::mouse_shake::configure(&app);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_smart_spacing_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.smart_spacing = enabled;
     settings::write_settings(&app, settings);
     Ok(())
 }

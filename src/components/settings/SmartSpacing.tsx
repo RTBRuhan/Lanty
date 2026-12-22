@@ -4,12 +4,12 @@ import { ToggleSwitch } from "../ui/ToggleSwitch";
 import { useSettings } from "../../hooks/useSettings";
 import { useOsType } from "../../hooks/useOsType";
 
-interface ShakeToUndoToggleProps {
+interface SmartSpacingToggleProps {
   descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
 }
 
-export const ShakeToUndoToggle: React.FC<ShakeToUndoToggleProps> = ({
+export const SmartSpacingToggle: React.FC<SmartSpacingToggleProps> = ({
   descriptionMode = "tooltip",
   grouped = false,
 }) => {
@@ -17,18 +17,18 @@ export const ShakeToUndoToggle: React.FC<ShakeToUndoToggleProps> = ({
   const { getSetting, updateSetting, isUpdating } = useSettings();
   const osType = useOsType();
 
-  // Watching the pointer and sending keys is Windows-only.
+  // Reading around the cursor uses UI Automation.
   if (osType !== "windows") {
     return null;
   }
 
   return (
     <ToggleSwitch
-      checked={getSetting("shake_to_undo") ?? false}
-      onChange={(enabled) => updateSetting("shake_to_undo", enabled)}
-      isUpdating={isUpdating("shake_to_undo")}
-      label={t("settings.advanced.shakeToUndo.title")}
-      description={t("settings.advanced.shakeToUndo.description")}
+      checked={getSetting("smart_spacing") ?? true}
+      onChange={(enabled) => updateSetting("smart_spacing", enabled)}
+      isUpdating={isUpdating("smart_spacing")}
+      label={t("settings.pasting.smartSpacing.title")}
+      description={t("settings.pasting.smartSpacing.description")}
       descriptionMode={descriptionMode}
       grouped={grouped}
     />

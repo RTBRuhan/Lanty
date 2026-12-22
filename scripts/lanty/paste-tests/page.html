@@ -10,7 +10,12 @@
   <script>
     const $ = (i) => document.getElementById(i),
       q = new URLSearchParams(location.search);
+    // ?text= fills the box the test starts in, ?at= puts the cursor.
     $("a").value = "";
+    const text = q.get("text") || "",
+      at = +(q.get("at") || 0);
+    let keys = "";
+    const spaced = (t) => t.replace(/[ \u00a0]/g, "_");
     const start = q.get("start"),
       then = q.get("then");
     const upd = () => {
@@ -23,6 +28,12 @@
         $("b").value +
         "|c=" +
         $("c").innerText.trim() +
+        "|av=" +
+        spaced($("a").value) +
+        "|cv=" +
+        spaced($("c").innerText.replace(/\n$/, "")) +
+        "|keys=" +
+        keys +
         "|focus=" +
         (document.activeElement.id || "body") +
         "|has=" +
@@ -34,7 +45,19 @@
       else $(i).focus();
     };
     addEventListener("load", () => {
+      if (text && start === "a") $("a").value = text;
+      if (text && start === "c") $("c").innerText = text;
       go(start);
+      if (start === "a") $("a").setSelectionRange(at, at);
+      if (text && start === "c") getSelection().collapse($("c").firstChild, at);
+    });
+    addEventListener("keydown", (e) => {
+      if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
+      keys =
+        (e.ctrlKey ? "ctrl+" : "") +
+        (e.altKey ? "alt+" : "") +
+        (e.shiftKey ? "shift+" : "") +
+        e.code.replace(/^Key/, "").toLowerCase();
     });
     addEventListener("focus", () => {
       if (!window.done && document.activeElement === document.body) go(start);

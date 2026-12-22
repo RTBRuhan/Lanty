@@ -148,7 +148,7 @@ def t_small_moves_do_not_undo():
 def t_learns_a_correction():
     # Needs a fresh start of Lanty: it keeps learned words in memory.
     if LEARNED.exists(): LEARNED.unlink()
-    h=page('a','a')
+    h=page('a','b')
     try:
         dictate(); time.sleep(.5); first=field(h,'a')
         press(0x79); time.sleep(1.2); press(0x78)  # fix the word, then leave the box

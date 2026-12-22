@@ -16,7 +16,9 @@ Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Published at https://gi
 - Smart Paste: `src-tauri/src/paste_target.rs`, called from `actions.rs` (start) and `clipboard.rs` (paste).
 - Did the paste land: `wait_for_delivery` in `src-tauri/src/paste_tx/mod.rs`.
 - Learning from corrections: `correction_watch.rs` (reads the text box after a paste) and `learned_words.rs` (rules, storage in `Data/learned_words.json`, applying). Everyday words are told apart with Windows' spell checker; words the user added to their own Windows dictionary count as names.
-- Shake to undo: `shake_undo.rs` (off by default).
+- Mouse shake: `mouse_shake.rs`, one watcher thread, two slots (`shake_after_paste`, `shake_anytime`). Runs only while a slot is in use.
+- Smart Spacing: rules in `smart_spacing.rs` (pure, unit tested); `paste_target.rs` reads the text around the cursor.
+- Settings → Pasting (`src/components/settings/pasting/`) holds everything about how text lands.
 - Accent colour: `src/lib/utils/accent.ts` derives the palette from one colour; `bun src/lib/utils/accent.test.ts` checks readability.
 - Build tools: the folder in `LANTY_TOOLS` (not on PATH; see `scripts/lanty/build.cmd`).
 - Install with `scripts/lanty/deploy.ps1`; it never touches an existing `Data` folder.
@@ -34,4 +36,4 @@ Portable Handy fork (from upstream `da0efb5e`, v0.10.3). Published at https://gi
 ## Known limits
 
 - Apps run as administrator can't be pasted into unless Lanty is too (Windows rule).
-- New interface texts (Smart Paste) are in English in the other languages.
+- New interface texts (Smart Paste, Dictionary, Pasting) are in English in the other languages.

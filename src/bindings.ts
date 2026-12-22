@@ -213,9 +213,17 @@ async changeLearnCorrectionsSetting(enabled: boolean) : Promise<Result<null, str
     else return { status: "error", error: e  as any };
 }
 },
-async changeShakeToUndoSetting(enabled: boolean) : Promise<Result<null, string>> {
+async changeShakeSetting(key: string, value: string) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("change_shake_to_undo_setting", { enabled }) };
+    return { status: "ok", data: await TAURI_INVOKE("change_shake_setting", { key, value }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeSmartSpacingSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_smart_spacing_setting", { enabled }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1211,10 +1219,19 @@ smart_paste?: boolean;
  */
 learn_corrections?: boolean;
 /**
- * Shaking the mouse right after a paste takes it back. See
- * `shake_undo`. Windows only.
+ * Fit spaces, the first capital and the final period to the text around
+ * the cursor. See `smart_spacing`. Windows only.
  */
-shake_to_undo?: boolean; typing_tool?: TypingTool; external_script_path?: string | null; filler_word_removal_enabled?: boolean; custom_filler_words?: string[] | null; 
+smart_spacing?: boolean;
+/**
+ * What shaking the mouse does right after a paste, and at any other
+ * time. See `mouse_shake`. Windows only.
+ */
+shake_after_paste?: ShakeAction; shake_anytime?: ShakeAction;
+/**
+ * The keys pressed when the action is `Shortcut`; empty until chosen.
+ */
+shake_after_paste_shortcut?: string; shake_anytime_shortcut?: string; shake_strength?: ShakeStrength; typing_tool?: TypingTool; external_script_path?: string | null; filler_word_removal_enabled?: boolean; custom_filler_words?: string[] | null; 
 /**
  * Fresh installs default from the OS locale; existing stores are migrated
  * in `apply_settings_migrations`.
@@ -1579,6 +1596,14 @@ export type StreamWorkKind = "transcribing" | "polishing"
  * UI appearance mode. `System` follows the OS `prefers-color-scheme`; `Light`
  * and `Dark` force one of the two palettes Handy already ships.
  */
+/**
+ * What shaking the mouse does.
+ */
+export type ShakeAction = "none" | "undo" | "backspace" | "delete" | "paste" | "paste_last" | "shortcut"
+/**
+ * How hard the mouse has to be shaken.
+ */
+export type ShakeStrength = "gentle" | "normal" | "hard"
 export type LearnedWord = {
 /**
  * What the speech model writes, in lowercase.

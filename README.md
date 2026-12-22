@@ -35,7 +35,8 @@
 | **When a paste fails**       | Fails without telling you                  | Says so, and keeps your text on the clipboard                |
 | **Shortcut keys still held** | `Alt` held down can make Ctrl+V do nothing | Waits for you to let go                                      |
 | **Misheard names**           | Same mistake every time                    | **Learns your spelling** when you fix it                     |
-| **Undo**                     | Ctrl+Z                                     | **Shake the mouse** right after a paste (optional)           |
+| **Without the keyboard**     | –                                          | **Shake the mouse** to undo, paste or press any shortcut     |
+| **Pasting mid-sentence**     | `helloHow are you.`                        | **Smart Spacing**: `hello how are you`                       |
 | **Look**                     | Pink                                       | Lime, or **any colour you pick**                             |
 | **Install**                  | Installer or portable                      | **Always portable**: everything in one folder                |
 
@@ -59,9 +60,17 @@ Fix a word Lanty got wrong, such as a name, and it writes it your way next time.
 
 Everything learned is listed on the **Dictionary** page, where you can add or remove words yourself. Only the corrected word pairs are stored, in `Data/learned_words.json`. Password fields are never read. You can turn learning off.
 
-### Shake to undo
+### Mouse shake
 
-Optional, in **Settings → Advanced**. Within 10 seconds of a paste, shake the mouse hard left and right to take the paste back. If you selected part of the text first, only that part is deleted. Ordinary mouse movement, dragging and selecting don't trigger it.
+Shake the mouse quickly left and right to do something without the keyboard. In **Settings → Pasting** you choose what it does **right after a paste** and, separately, **any other time**:
+
+Undo · Backspace · Delete · Paste clipboard · Paste last dictation · **any shortcut you like**
+
+For example: shake right after a paste to take it back, and any other time to paste your last dictation again, or to start talking. If part of the text is selected, Undo deletes just that part. You can set how hard you have to shake. Dragging, selecting and ordinary movement don't count, and shakes are ignored in full-screen games.
+
+### Smart Spacing
+
+Click into the middle of your text and talk. Lanty looks at what's around the cursor and adds the missing space before or after. When a sentence is already under way, it starts with a small letter and leaves out the period; names keep their capital. The surrounding text is only looked at, never stored.
 
 ### Your colour
 
@@ -87,7 +96,7 @@ Everything else is Handy: fully offline transcription with Parakeet, Whisper and
 
 ## Platform
 
-Lanty is built and tested on **Windows**. Smart Paste, learning from corrections and shake to undo use Windows UI Automation and are Windows only. The rest of the code still builds for macOS and Linux as in Handy, but those builds are untested.
+Lanty is built and tested on **Windows**. Smart Paste, Smart Spacing, learning from corrections and mouse shake use Windows UI Automation and are Windows only. The rest of the code still builds for macOS and Linux as in Handy, but those builds are untested.
 
 ## Build from source
 
@@ -110,7 +119,7 @@ Add `-SeedFrom "<a portable Handy folder>"` to copy your Handy settings and down
 
 - Rust: `scripts\lanty\build.cmd cargo test --lib --manifest-path src-tauri\Cargo.toml`
 - Colours: `bun src/lib/utils/accent.test.ts`
-- Live paste tests in real windows: `scripts/lanty/paste-tests/run.py`. They need a build with `--features test-transcript` and its own app identity (see [STATUS.md](STATUS.md)), and they take over the keyboard and mouse for about a minute.
+- Live tests in real windows: `run.py` and `shake_and_space.py` in `scripts/lanty/paste-tests`. They need a build with `--features test-transcript` and its own app identity (see [STATUS.md](STATUS.md)), and they take over the keyboard and mouse for about a minute.
 
 ## Credits
 

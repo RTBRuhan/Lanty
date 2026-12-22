@@ -522,7 +522,7 @@ impl ShortcutAction for TranscribeAction {
         #[cfg(target_os = "windows")]
         {
             crate::correction_watch::finish();
-            crate::shake_undo::finish();
+            crate::mouse_shake::dictation_started();
             if get_settings(app).smart_paste {
                 crate::paste_target::capture();
             }
